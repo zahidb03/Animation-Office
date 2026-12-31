@@ -32,7 +32,8 @@ test('Generate and import audio/video, reject incomplete tests, approve one hire
  assert.equal(eligible(c),false)
  state.agents.push({name:'Fixture',application:c,desk:{floor:2,number:1},salary:60})
  assert.throws(()=>s.save(state))
- c.review.audio=true
+ c.review.audio=true;c.id='sample';c.review.candidate=c.id
+ state.references=[{id:x.id,review:c.review}]
  assert.equal(s.save(state),'Saved')
  assert.equal(s.read().agents[5].salary,60)
 })
@@ -47,6 +48,31 @@ test('background watcher accepts a correlated reply only once',async t=>{
  for(let n=0;n<50&&!s.jobs()[0].reply;n++)await new Promise(done=>setTimeout(done,100))
  assert.equal(s.jobs()[0].reply.message,r.message)
  assert.equal(s.accept(r),false)
+})
+test('Device fingerprint approves one device, not another device or an MCP session',async()=>{
+ const worker=(await import('../mcp-server/worker.mjs')).default
+ const {randomBytes,createHash}=require('node:crypto')
+ const device=randomBytes(32).toString('hex')
+ const env={DEVICE_FINGERPRINT:createHash('sha256').update(device).digest('hex'),MUSE_KEY:'test-only'}
+ const send=(token,route='/device/check')=>worker.fetch(new Request('https://office.invalid'+route,{method:'POST',headers:{Authorization:'Bearer '+token},body:'{}'}),env)
+ assert.equal((await send(device)).status,200)
+ assert.equal((await send(device,'/mcp')).status,401)
+ assert.equal((await send(env.DEVICE_FINGERPRINT)).status,401)
+ assert.equal((await send(randomBytes(32).toString('hex'))).status,401)
+ delete env.DEVICE_FINGERPRINT
+ assert.equal((await send(device)).status,401)
+})
+test('Legacy applicant keeps evidence and each seat is reserved only once',()=>{
+ const {migrate}=require('../app/onboarding.cjs')
+ const state={agents:Array.from({length:5},(_,i)=>({name:'Test'+i})),candidate:{agent:'Example',salary:'42',results:{CV:{pass:true}}},logs:{}}
+ const list=[{name:'Example'},{name:'Applicant'}]
+ migrate(state,list);migrate(state,list)
+ assert.equal(state.agents.length,7)
+ assert.equal(state.agents[5].salary,42)
+ assert.equal(state.agents[5].application.results.CV.pass,true)
+ assert.equal(state.agents[6].salary,null)
+ assert.equal(state.agents[6].pending,true)
+ assert.equal(eligible(state.agents[5].application),false)
 })
 test('MCP initialize, access boundaries, claim and reply with a local SQLite adapter',async()=>{
  let worker=(await import('../mcp-server/worker.mjs')).default

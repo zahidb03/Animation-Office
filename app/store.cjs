@@ -53,11 +53,23 @@ function office(root,signal=()=>{}){
    write('Agents/desk-'+(i+1)+'.json',JSON.stringify({...a,memory:info.rel},null,2))
   }
  }
- function save(state){
+ function save(state,draftOnly=false){
   const old=read()
   if(!Array.isArray(state.agents)||state.agents.length<5||state.agents.length>30||state.agents.length<(old?.agents.length||0))throw Error('Invalid seat count')
-  for(let a of state.agents.slice(5))if(!eligible(a.application))throw Error('Incomplete hiring tests')
+  for(const [i,a] of state.agents.entries()){
+   if(i<5)continue
+   if(a.pending===true){
+    if(old?.agents[i]&&!old.agents[i].pending)throw Error('Cannot replace an existing hire')
+    continue
+   }
+   if(!eligible(a.application))throw Error('Incomplete hiring tests')
+   if(!old?.agents[i]||old.agents[i].pending){
+    const review=state.references?.find(x=>x.id===a.application.review.ref)?.review
+    if(!review?.pass||review.candidate!==a.application.id)throw Error('Candidate-specific assessment required')
+   }
+  }
   db.prepare('INSERT OR REPLACE INTO office VALUES (1,?)').run(JSON.stringify(state))
+  if(draftOnly)return 'Draft saved'
   try{exportState(state);return 'Saved'}catch(e){return 'SQLite saved · File failed: '+e.message}
  }
  function publish(j){

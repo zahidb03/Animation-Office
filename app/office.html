@@ -188,10 +188,10 @@ const icons={expand:'M3 10V3h7 M14 3h7v7 M3 14v7h7 M14 21h7v-7',shrink:'M3 10h7V
 const ic=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 const api=window.officeAPI,boot=api.init(),run=api.run
 let officeState=boot.state,board={jobs:[],updates:{},status:'NOT TESTED'},preview,root=true,busy=false,job=null,models={voice:true},saves=Promise.resolve(),syncToken=0
-function save(){
+function save(draftOnly=false){
  const token=++syncToken,state=structuredClone(data)
  $('#disk').textContent='Pending'
- saves=saves.then(()=>run('save',state)).then(s=>{
+ saves=saves.then(()=>run(draftOnly===true?'draft':'save',state)).then(s=>{
   if(token===syncToken)$('#disk').textContent=s
   return true
  }).catch(e=>{$('#disk').textContent='Save failed';note(e.message);return false})
@@ -250,14 +250,18 @@ async function showQueue(){
  ${(board.updates[j.id]||[]).map(u=>'<p>'+esc(u.op)+' · '+esc(u.value)+'</p>').join('')}
  ${j.reply?esc(j.reply.message):''}</div>`).join('')||'<p>No tasks yet</p>'}`)
 }
-function settings(){
- show('Connection',`<small id="diskStatus">${esc($('#disk').textContent)} · F:&#92;Animation Office</small><form id="connect">
- <label>Worker origin<input type="url" name="url" placeholder="https://animation-office.zahidsabir03.workers.dev" required></label>
- <label>Device key<input type="password" autocomplete="off" name="key" required></label>
- <button class="dark">Enable sync</button></form>
- <button onclick="run('connect',null).then(showQueue)">Disconnect</button><button class="border" onclick="showQueue()">Task queue</button>
- <small>Local file bridge is always enabled. Keep the Muse key on its secure connector page.</small>`)
- $('#connect').onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));e.target.reset();await run('connect',values);await showQueue()}
+async function settings(){
+ const {origin,fingerprint}=await run('pair-id')
+ show('Connection',`<div class="card"><b>Cloudflare Worker</b><small>${esc(origin)}</small><small>${esc(board.status)}</small></div>
+ <label>Public device fingerprint<input id="fingerprint" readonly value="${fingerprint}" onclick="this.select()"></label>
+ <small>Approve this exact fingerprint as DEVICE_FINGERPRINT on your Worker. Keep the device key on this PC.</small>
+ <p id="linkStatus" role="status"></p><button id="pair" class="dark">Verify &amp; connect</button>
+ <button onclick="run('connect',null).then(showQueue)">Disconnect</button><button class="border" onclick="showQueue()">Queue</button>`)
+ $('#pair').onclick=async e=>{
+  let b=e.currentTarget,m=$('#linkStatus');b.disabled=true;m.textContent='Verifying…'
+  try{m.textContent=await run('pair');await poll()}catch(err){m.textContent=err.message}
+  finally{b.disabled=false}
+ }
 }
 async function profile(i){
  let a=A[i],m=await run('getMemory',i)
@@ -276,16 +280,27 @@ async function profile(i){
   if(await save()){modal.close();log()}
  }
 }
-function hire(){
- if(A.length>=30)return note('All seats occupied')
- let c=data.candidate??={results:{}}
+function applicants(){
+ const list=[...A.filter(a=>a.pending).map(a=>a.application),...data.drafts]
+ show('Hiring',`<div class="row"><button class="dark" onclick="hire()" ${A.length>=30?'disabled':''}>New application</button><button class="border" onclick="library()">Video library</button></div>
+ ${list.map(c=>`<button class="card row" style="width:100%;justify-content:space-between" onclick="hire('${c.id}')">${esc(c.agent||'Unnamed draft')}<small>${esc(c.role||'Draft')} · ${c.review?.pass?'Reviewed':'Review pending'}</small></button>`).join('')}`)
+}
+let hireTimer,flushHire=null
+modal.addEventListener('close',()=>{if(flushHire)flushHire()})
+function hire(id){
+ let pos=A.findIndex(a=>a.pending&&a.application.id===id&&id)
+ if(pos<0&&A.length>=30)return note('All seats occupied')
+ let c=pos>=0?A[pos].application:data.drafts.find(x=>x.id===id)
+ if(!c){c={id:crypto.randomUUID(),results:{}};data.drafts.push(c)}
+ let seat=pos>=0?pos:A.length
  show('Hire agent',`<form id="candidate">
- <small>Seat ${A.length+1} / 30 · Floor ${floorIndex(A.length)+1}</small>
- <div class="row"><label>Name<input required name="agent" maxlength="14" value="${esc(c.agent)}"></label>
+ <small>Seat ${seat+1} / 30 · Floor ${floorIndex(seat)+1} · <span id="draftState">Draft</span></small>
+ <div class="row"><label>Name<input required name="agent" maxlength="35" ${pos>=0?'readonly':''} value="${esc(c.agent)}"></label>
  <label>Role<input name="role" maxlength="35" required value="${esc(c.role)}"></label></div>
  <label>CV<textarea name="cv">${esc(c.cv)}</textarea></label>
  <div class="row"><label>Salary · Gems<input name="salary" type="number" min="0" required value="${esc(c.salary)}"></label><label>Training minutes<input type="number" min="0" name="minutes" value="${esc(c.minutes)}"></label></div>
- <label>Video assessment<select name="review"><option value="">Select a completed review</option>${data.references.filter(x=>x.review?.pass).map(x=>'<option value="'+x.id+'" '+(c.review?.ref===x.id?'selected':'')+'>'+esc(x.caption)+'</option>').join('')}</select></label>
+ <label>Video assessment<select name="review"><option value="">Select a completed review</option>${data.references.filter(x=>x.review?.pass&&x.review.candidate===c.id).map(x=>'<option value="'+x.id+'" '+(c.review?.ref===x.id?'selected':'')+'>'+esc(x.caption)+'</option>').join('')}</select></label>
+ <button id="videoReview" type="button" class="border">Import or review video</button>
  ${boot.stages.map((s,k)=>`<label>${s}<div class="row"><input name="n${k}" placeholder="Evidence or reason" value="${esc(c.results[s]?.note)}"><select style="width:110px" name="p${k}"><option>Pending</option><option ${c.results[s]?.pass?'selected':''}>Pass</option><option ${c.results[s]?.pass===false?'selected':''}>Fail</option></select></div></label>`).join('')}
  <button class="border" type="button" id="draft">Save draft</button> <button class="dark">Approve hire</button></form>`)
  const capture=()=>{
@@ -293,33 +308,61 @@ function hire(){
   Object.assign(c,{agent:f.agent.trim(),role:f.role.trim(),salary:f.salary,minutes:+f.minutes,cv:f.cv,review:data.references.find(x=>x.id===f.review)?.review})
   boot.stages.forEach((s,k)=>{c.results[s]={note:f['n'+k],pass:f['p'+k]==='Pending'?null:f['p'+k]==='Pass'}})
  }
- $('#draft').onclick=async()=>{capture();if(await save())modal.close()}
- $('#candidate').onsubmit=async e=>{
-  e.preventDefault();capture()
-  if(!c.agent||!c.role||A.some(a=>a.name.toLowerCase()===c.agent.toLowerCase()))return note('Enter a unique name and role')
-  if(!await run('hire',c))return note('Complete every test and pass a video review first.')
-  if(A.length>=30||!data.candidate)return
-  floor=floorIndex(A.length)
-  A.push({name:c.agent,role:c.role,salary:+c.salary,needs:'—',desk:{floor:floor+1,number:A.length%5+1},application:c,weak:c.review.weak})
-  data.logs[A.length-1]=[];delete data.candidate
-  if(!await save()){A.pop();data.candidate=c;return}
-  place='work';draw();camera(null);modal.close();visit(A.length-1)
+ const form=$('#candidate')
+ const persist=async(draftOnly=false)=>{
+  clearTimeout(hireTimer)
+  if(!form.isConnected)return false
+  capture()
+  if(pos>=0){
+   A[pos].role=c.role||'Pending review'
+   A[pos].salary=c.salary===''?null:+c.salary
+  }
+  const ok=await save(draftOnly)
+  if(form.isConnected)form.querySelector('#draftState').textContent=ok?'Saved':'Save failed'
+  if(!draftOnly)side();return ok
+ }
+ form.oninput=()=>{$('#draftState').textContent='Pending';persist(true)}
+ flushHire=()=>{flushHire=null;return persist()}
+ $('#draft').onclick=async()=>{if(await flushHire())modal.close()}
+ $('#videoReview').onclick=async()=>{if(await flushHire())library(c.id)}
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(!await persist())return
+  if(!c.agent||!c.role||A.some((a,j)=>j!==pos&&a.name.toLowerCase()===c.agent.toLowerCase()))return note('Enter a unique name and role')
+  if(!await run('hire',c))return note('Complete every stage and pass a video review first.')
+  if(!form.isConnected||!modal.open)return
+  let before=A[seat]
+  const draftIndex=data.drafts.indexOf(c)
+  if(pos<0&&(draftIndex<0||seat!==A.length))return
+  flushHire=null;clearTimeout(hireTimer)
+  A[seat]={needs:'—',...before,name:c.agent,role:c.role,salary:+c.salary,desk:{floor:floorIndex(seat)+1,number:seat%5+1},pending:false,application:c,weak:c.review.weak}
+  data.logs[seat]??=[]
+  if(pos<0)data.drafts.splice(draftIndex,1)
+  if(!await save()){
+   if(before)A[seat]=before;else{A.pop();data.drafts.push(c)}
+   hire(c.id);return
+  }
+  floor=floorIndex(seat);place='work';draw();camera(null);modal.close();visit(seat)
  }
 }
-function library(){
- show('Reference library',`<form id="importForm"><label>Caption<input name="caption" maxlength="180" required></label>
+let reviewFor=null
+function library(candidate=null){
+ reviewFor=candidate
+ show('Reference library',`${candidate?'<button class="border" onclick="hire(reviewFor)">Back to application</button>':''}<form id="importForm"><label>Caption<input name="caption" maxlength="180"></label>
  <label>Optional HTTPS bookmark<input name="link" type="url" placeholder="Leave blank to pick a video or image"></label>
  <button class="dark">Import reference</button></form>
  ${data.references.map((x,i)=>`<button class="card row" onclick="review(${i})">${x.thumb?'<img width="108" src="studio://office/'+x.thumb+'">':''}${esc(x.caption)}</button>`).join('')}`)
  $('#importForm').onsubmit=async e=>{
   e.preventDefault();let f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Importing…'
-  try{let x=await run('media',Object.fromEntries(new FormData(f)))
+  try{let x=await run('media',{...Object.fromEntries(new FormData(f)),caption:f.elements.caption.value.trim()||'Video assessment'})
    if(x){data.references.unshift(x);if(await save())review(0)}
   }finally{b.disabled=false;b.textContent='Import reference'}
  }
 }
 function review(i){
  let x=data.references[i],v=x.review||{}
+ if(reviewFor&&(!x.audio||x.image||!x.clip))return note('Select a local video with audio.')
+ if(x.review?.candidate&&reviewFor!==x.review.candidate)return note('Already assigned to another review. Import a separate video.')
  show(x.caption,`<small>${esc(x.link||x.size||'')} · ${esc(x.dir)}</small>
  ${x.clip?`<${x.image?'img':'video controls'} id="clip" style="width:100%;max-height:260px" src="studio://office/${x.clip}">${x.image?'':'</video>'}
  <details id="sheet"><summary>Contact sheet</summary><img style="width:100%" src="studio://office/${x.sheet}"></details>`:''}
@@ -334,15 +377,19 @@ function review(i){
  <button class="border" onclick="work(room,'Review · '+data.references[${i}].caption,-1,false,${i})">Assign review</button>`)
  let watched=false,frames=false
  if(x.clip){
-  $('#sheet').ontoggle=e=>{if(e.target.open&&e.target.querySelector('img').naturalWidth)frames=true}
+  let sheet=$('#sheet'),image=sheet.querySelector('img')
+  const check=()=>{if(sheet.open&&image.naturalWidth)frames=true}
+  sheet.ontoggle=check;image.onload=check
   $('#clip').ontimeupdate=e=>{if(!e.target.paused&&!e.target.muted&&e.target.volume>0&&e.target.currentTime>0)watched=true}
  }
  $('#reviewForm').onsubmit=async e=>{
   e.preventDefault()
   if(!watched||!frames||!x.audio)return note('Open the contact sheet and play a video with sound first.')
   let f=Object.fromEntries(new FormData(e.target))
-  x.review={...f,ref:x.id,rating:+f.rating,frames:true,audio:true,pass:f.pass==='Pass'}
-  if(await save())library()
+  x.review={...f,candidate:reviewFor,ref:x.id,rating:+f.rating,frames:true,audio:true,pass:f.pass==='Pass'}
+  const c=[...data.drafts,...A.filter(a=>a.pending).map(a=>a.application)].find(a=>a.id===reviewFor)
+  if(c)c.review=x.review
+  if(await save()){if(c)hire(c.id);else library()}
  }
 }
 window.addEventListener('unhandledrejection',e=>note(e.reason?.message||'Request failed'))
@@ -351,13 +398,14 @@ const key='frame-studio-office-v1',now=()=>Date.now(),names=['Team chat','Meetin
 let agents=[['Agent 4','Color artist','Color calibration, Rive, Spine, texture library, fonts'],['Agent 5','Art director','Style guide, storyboard, deadline alerts'],['Agent 3','Animatic editor','Voiceover lock, time map, animatic'],['Agent 1','Character artist','Character sheet, lip sync chart, pen tablet'],['Arslan','Voice artist','Voice profile, timing sheet, visemes']].map(([name,role,needs])=>({name,role,needs,salary:null}))
 let data={agents,tasks:[],logs:{},lang:'ur-PK',version:2},room=-1,inspect=false,timer,zoom=1,dx=0,dy=0
 if(officeState)data=officeState
+data.drafts??=[]
 data.references??=[]
 data.calls??=[]
 data.agents.forEach((a,i)=>{data.logs[i]??=[];a.desk={floor:1+Math.floor(i/5),number:1+i%5}})
 for(let h of data.calls)if(h.outcome==='Open')h.outcome='Interrupted'
 const A=data.agents,roomName=r=>r<0?names[-r-1]:A[r].name,fmt=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),money=n=>n==null?'Unset':'Gems '+Number(n).toLocaleString('en-US')
 function note(s){let el=$('#toast');(modal.open?modal:document.body).append(el);el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',4200)}
-function show(t,s){$('#title').textContent=t;body.innerHTML=s;if(!modal.open)modal.showModal()}
+function show(t,s){modal.scrollTop=0;$('#title').textContent=t;body.innerHTML=s;if(!modal.open)modal.showModal()}
 // The room uses world coordinates. Each point is projected once onto the floor.
 const colors=['#ed9040','#9973e7','#499cea','#31ac92','#ef6265','#cb9e29']
 const swatch=i=>colors[i%colors.length]
@@ -699,6 +747,7 @@ $('#expand').innerHTML=ic('expand')
 function home(){camera(null);visit(-1);window.scrollTo(0,0)}
 let thinking=-1
 function deskStatus(i){
+ if(A[i].pending)return 'Review pending'
  if(i===speaker)return finishVoice?'Speaking':'Replied'
  if(i===thinking)return 'Thinking'
  if(call&&(call.r===i||call.r<0&&(call.all||call.floor===floorIndex(i))))return 'In call'
@@ -710,9 +759,9 @@ function refreshTeam(){
  document.querySelectorAll('[data-state-for]').forEach(el=>el.textContent=deskStatus(+el.dataset.stateFor))
 }
 function side(){
-$('aside').innerHTML=`<div class="cap row">ROOMS</div>`+names.map((t,i)=>btn(rooms[i],t,'visit('+(-i-1)+')',room===-i-1?'sel':'')).join('')+`<div class="cap row" style="margin-top:24px">MY TEAM <b>${A.length} / 30</b></div>`+A.map((a,i)=>(floors()>1&&i%DESKS_PER_FLOOR===0?'<div class="cap floorHeading">FLOOR '+(floorIndex(i)+1)+'</div>':'')+`<button class="person ${room===i?'sel':''}" onclick="visit(${i})">${avatar(i)}<span title="${esc(a.role)}">${esc(a.name)}<small data-state-for="${i}">${deskStatus(i)}</small></span><span class="heart push">♥</span></button>`).join('')+(A.length>=MAX_AGENTS?'<button class="hire border" disabled>Office full · 30 / 30</button>':btn('plus','Hire agent','hire()','hire border'))+`<div class="sidefoot">${btn('gear','Settings','settings()')}<small style="padding:5px 11px">${root?'File bridge':''}</small></div>`
+$('aside').innerHTML=`<div class="cap row">ROOMS</div>`+names.map((t,i)=>btn(rooms[i],t,'visit('+(-i-1)+')',room===-i-1?'sel':'')).join('')+`<div class="cap row" style="margin-top:24px">MY TEAM <b>${A.length} / 30</b></div>`+A.map((a,i)=>(floors()>1&&i%DESKS_PER_FLOOR===0?'<div class="cap floorHeading">FLOOR '+(floorIndex(i)+1)+'</div>':'')+`<button class="person ${room===i?'sel':''}" onclick="visit(${i})">${avatar(i)}<span title="${esc(a.role)}">${esc(a.name)}<small data-state-for="${i}">${deskStatus(i)}</small></span><span class="heart push">♥</span></button>`).join('')+btn('plus','Hiring','applicants()','hire border')+`<div class="sidefoot">${btn('gear','Settings','settings()')}<small style="padding:5px 11px">${root?'File bridge':''}</small></div>`
 refreshScene();if(room>=0&&floors()>1){let el=$('.person.sel');if(el)$('aside').scrollTop=Math.max(0,el.offsetTop-300)}}
-function updateOnline(){refreshTeam();$('#online').textContent=A.length+' hired · '+(30-A.length)+' open seats'}
+function updateOnline(){refreshTeam();$('#online').textContent=A.filter(a=>!a.pending).length+' hired · '+A.filter(a=>a.pending).length+' pending · '+(30-A.length)+' open seats'}
 let drafts={}
 function openRoom(r,tab=false){
 if($('#message'))drafts[room]=$('#message').value
@@ -726,7 +775,7 @@ renderCall();updateAI();log();if(innerWidth<=720&&document.readyState==='complet
 const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 function log(){
 let el=$('#log')
-if(inspect){el.innerHTML=btn('plus','Assign work','work(room)','border')+A.map((a,i)=>room<0||room===i?`<div class="card"><div class="row">${avatar(i)}<b>${esc(a.name)}<small>${esc(a.role)}</small></b><small class="push" data-state-for="${i}">${deskStatus(i)}</small></div><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${esc(personality(i))}</small><br><b>Needs</b><p>${esc(a.needs)}</p><small>Monthly · ${money(a.salary)}</small>${taskList(i)}${btn('info','Profile & memory','profile('+i+')','border')}${btn('chat','Chat','visit('+i+')')}${btn('phone','Note','callRoom('+i+')')}${btn('pay','Salary','pay()')}${callList(i)}</div>`:'').join('')+'<small>Purchases require Zahid’s approval.</small>';return}
+if(inspect){el.innerHTML=btn('plus','Assign work','work(room)','border')+A.map((a,i)=>room<0||room===i?`<div class="card"><div class="row">${avatar(i)}<b>${esc(a.name)}<small>${esc(a.role)}</small></b><small class="push" data-state-for="${i}">${deskStatus(i)}</small></div><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${esc(personality(i))}</small><br><b>Needs</b><p>${esc(a.needs)}</p><small>Monthly · ${money(a.salary)}</small>${taskList(i)}${a.pending?btn('work','Resume hire',"hire('"+a.application.id+"')",'dark'):''}${btn('info','Profile & memory','profile('+i+')','border')}${btn('chat','Chat','visit('+i+')')}${btn('phone','Note','callRoom('+i+')')}${btn('pay','Salary','pay()')}${callList(i)}</div>`:'').join('')+'<small>Purchases require Zahid’s approval.</small>';return}
 let prev=''
 el.innerHTML=(data.logs[room]||[]).map(({i,text,t,task,audio,failed})=>{let day=new Date(t).toDateString(),sep=prev===day?'':'<div class="today">'+(day===new Date().toDateString()?'Today':day)+'</div>';prev=day;return sep+`<div class="msg">${avatar(i)}<div><b>${i<0?'Zahid':esc(A[i].name)}</b><time>${fmt(t)}</time><p>${failed?'Failed · ':''}${esc(text)}</p>${audio?'<audio style="width:180px" controls src="studio://office/Community/Tasks/'+esc(task)+'/reply.webm"></audio>':''}</div></div>`}).join('')||'<small>No messages yet</small>'
 el.scrollTop=el.scrollHeight}
@@ -803,9 +852,9 @@ function respondents(r,s,c){
   return index>=0&&!/[a-z0-9]/i.test(s[index+name.length]||'')
  })
  if(named.length)return named
- if(c)return group
+ if(c)return group.filter(i=>!A[i].pending)
  let pick=[/colou?r|rang|texture|رنگ/i,/story|style|director|deadline/i,/animatic|timeline|time map/i,/character|sheet|lip sync/i,/voice|arslan|awaz|آواز/i].findIndex(re=>re.test(s))
- return [pick<0?turn++%A.length:pick]
+ return [pick<0?turn++%5:pick]
 }
 function setCall(c,s){if(call===c){c.status=s;renderCall();updateAI()}}
 function renderCall(){
@@ -935,7 +984,7 @@ window.addEventListener('pagehide',endCall)
 modal.onclose=()=>{if($('#preview'))$('#preview').innerHTML='';if(preview){URL.revokeObjectURL(preview);preview=null}if(previewing)stopVoice()}
 function pay(){show('Monthly salary',`<form id="pay">${A.map((a,i)=>`<label class="row">${avatar(i)}${esc(a.name)}<input style="width:45%" class="push" type="number" min="0" max="999999999" value="${a.salary??''}" placeholder="Unset · Gems"></label>`).join('')}<div class="card">Total · <b id="total"></b><small>Records only. No payment is made.</small></div><button class="dark">Save salaries</button></form>`)
 let f=$('#pay'),vals=()=>Array.from(f.querySelectorAll('input'),el=>el.value===''?null:+el.value)
-f.oninput=()=>$('#total').textContent=money(vals().reduce((a,b)=>a+b,0));f.oninput();f.onsubmit=e=>{e.preventDefault();vals().forEach((v,i)=>A[i].salary=v);save();modal.close();log()}}
+f.oninput=()=>$('#total').textContent=money(vals().reduce((a,b)=>a+b,0));f.oninput();f.onsubmit=e=>{e.preventDefault();vals().forEach((v,i)=>{A[i].salary=v;if(A[i].pending)A[i].application.salary=v??''});save();modal.close();log()}}
 const phases=['Assigned','In progress','Review','Done']
 function taskList(i=-1){
  return data.tasks.map((t,k)=>i>=0&&t.i!==i?'':`<div class="card task">

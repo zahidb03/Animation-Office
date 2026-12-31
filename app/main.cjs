@@ -1,7 +1,7 @@
 const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,Notification,session,protocol,net,nativeImage,safeStorage}=require('electron')
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const {office,stages,eligible}=require('./store.cjs'),{importMedia}=require('./media.cjs')
-const smoke=!app.isPackaged&&process.argv.includes('--office-smoke')
+const smoke=process.argv.includes('--office-smoke')
 const root=smoke?fs.mkdtempSync(path.join(require('os').tmpdir(),'OfficeSmoke-')):'F:\\Animation Office'
 if(smoke)app.setPath('userData',root)
 protocol.registerSchemesAsPrivileged([{scheme:'studio',privileges:{standard:true,secure:true,stream:true,supportFetchAPI:true}}])
@@ -9,6 +9,26 @@ let store,win,tray,quitting=false,config,syncing=false,updates={},status='NOT TE
 const index=path.join(__dirname,'office.html')
 const allowed=e=>e.sender===win.webContents&&e.senderFrame.url===pathToFileURL(index).href
 const cfg=()=>path.join(app.getPath('userData'),'bridge.json')
+const origin='https://animation-office.zahidsabir03.workers.dev'
+const crypto=require('node:crypto')
+const pairPath=()=>path.join(app.getPath('userData'),'pair-v1.bin')
+function pairing(){
+ if(!safeStorage.isEncryptionAvailable())throw Error('Windows encryption unavailable')
+ if(!fs.existsSync(pairPath()))fs.writeFileSync(pairPath(),safeStorage.encryptString(crypto.randomBytes(32).toString('hex')),{flag:'wx'})
+ const encrypted=fs.readFileSync(pairPath())
+ const digest=crypto.createHash('sha256').update(safeStorage.decryptString(encrypted)).digest('hex')
+ return {digest,encrypted}
+}
+function loadOffice(){
+ const state=store.read()
+ const list=store.file('Community/hire-records.json')
+ const rows=fs.existsSync(list)?JSON.parse(fs.readFileSync(list,'utf8').replace(/^\uFEFF/,'')):[]
+ if(state&&(state.candidate||rows.length)&&!state.reservationsVersion){
+  store.write('Agents/before-onboarding-'+Date.now()+'.json',JSON.stringify(state))
+  state.reservationsVersion=1
+ }
+ return state?require('./onboarding.cjs').migrate(state,rows):null
+}
 function notify(message){
  if(!win||win.isDestroyed())return
  win.webContents.send('changed',message)
@@ -53,6 +73,7 @@ async function handle(e,action,x){
  if(!allowed(e))throw Error('Unknown window')
  switch(action){
  case 'save':return store.save(x)
+ case 'draft':return store.save(x,true)
  case 'mic':micUntil=Date.now()+10000;return true
  case 'getMemory':return store.memory(x)
  case 'memory':return store.memory(x.i,x.text,x.expected)
@@ -60,14 +81,20 @@ async function handle(e,action,x){
  case 'send':{const r=store.enqueue(x);notify('Pending · #'+r.n);return r}
  case 'poll':return {status,linked:!!config,updates,jobs:store.jobs().map(j=>({...j,audio:fs.existsSync(files('Community/Tasks/'+j.id+'/reply.webm'))}))}
  case 'retry':store.reconcile();await sync();return status
+ case 'pair-id':return {origin,fingerprint:pairing().digest}
+ case 'pair':{
+  const {encrypted}=pairing()
+  const res=await fetch(origin+'/device/check',{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+safeStorage.decryptString(encrypted)},body:'{}'})
+  if(!res.ok||!(await res.json()).authorized)throw Error('Device not approved. Update Worker and verify DEVICE_FINGERPRINT.')
+  const result=await dialog.showMessageBox(win,{message:'Device verified. Sync pending and future tasks, recent room messages, memory summaries, contact sheets and voice notes with '+origin+'?',buttons:['Cancel','Enable sync'],cancelId:0,defaultId:0})
+  if(result.response!==1)return 'Cancelled'
+  let next={url:origin,secret:encrypted.toString('base64')}
+  fs.writeFileSync(cfg(),JSON.stringify(next))
+  config=next;status='Device verified · Muse pending';await sync();return status
+ }
  case 'connect':{
   if(!x){config=null;fs.rmSync(cfg(),{force:true});status='NOT TESTED';return}
-  let u=new URL(x.url)
-  if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/'||!x.key.trim())throw Error('Enter HTTPS origin and device key')
-  let result=await dialog.showMessageBox(win,{message:'Send pending and future tasks, recent room chat, agent memory summaries, contact sheets and voice notes to '+u.origin+'?',buttons:['Cancel','Enable sync'],defaultId:0,cancelId:0})
-  if(result.response!==1)return
-  let next={url:u.origin,secret:safeStorage.encryptString(x.key).toString('base64')}
-  fs.writeFileSync(cfg(),JSON.stringify(next));config=next;status='Pending';await sync();return
+  throw Error('Use device pairing')
  }
  case 'media':{
   let src=x.link
@@ -104,7 +131,7 @@ app.whenReady().then(async()=>{
   micUntil=0
   cb(dialog.showMessageBoxSync(win,{message:'Allow microphone for this voice note session?',buttons:['Deny','Allow'],cancelId:0})===1)
  })
- ipcMain.on('init',e=>{e.returnValue=allowed(e)?{state:store.read(),stages}:null})
+ ipcMain.on('init',e=>{e.returnValue=allowed(e)?{state:loadOffice(),stages}:null})
  ipcMain.handle('office',handle)
  win=new BrowserWindow({show:!smoke,width:1460,height:920,minWidth:1060,minHeight:720,autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -138,7 +165,14 @@ app.whenReady().then(async()=>{
   if(store.read().logs[0].length!==2||tray.isDestroyed()||win.isVisible())throw Error('Background watcher failed')
   console.log('Hidden window + tray: reply file imported once')
   console.log(JSON.stringify({result,tray:!tray.isDestroyed()}))
-  if(result.count!==5)throw Error('UI failed')
+  if(result.count!==5||!result.bridge)throw Error('UI failed')
+  await require('./smoke.cjs')(store,win,importMedia)
+  if(app.isPackaged){
+   for(const name of ['ffmpeg','ffprobe']){
+    require('node:child_process').execFileSync(path.join(process.resourcesPath,'tools',name+'.exe'),['-version'],{windowsHide:true})
+   }
+   console.log('PACKAGED_SMOKE_OK')
+  }
   app.quit()
  }else sync()
 }).catch(e=>{if(!smoke)dialog.showErrorBox('Office failed',e.message);console.error(e);app.exit(1)})

@@ -46,9 +46,17 @@ async function invoke(db,name,args){
 }
 export default {async fetch(req,env){
  let route=new URL(req.url).pathname
- let key=route==='/mcp'?env.MUSE_KEY:env.DEVICE_KEY
- if(!key||key===env.MUSE_KEY&&key===env.DEVICE_KEY||req.headers.get('Authorization')!=='Bearer '+key)return json({error:'Unauthorized'},401)
+ const auth=req.headers.get('Authorization')||''
+ const key=route==='/mcp'?env.MUSE_KEY:env.DEVICE_KEY
+ let allowed=Boolean(key&&env.MUSE_KEY!==env.DEVICE_KEY&&auth==='Bearer '+key)
+ if(['/device/check','/sync'].includes(route)&&/^Bearer [a-f0-9]{64}$/.test(auth)&&/^[a-f0-9]{64}$/.test(env.DEVICE_FINGERPRINT||'')){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth.slice(7)))
+  const id=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+  allowed=allowed||id===env.DEVICE_FINGERPRINT
+ }
+ if(!allowed)return json({error:'Unauthorized'},401)
  if(req.method!=='POST')return new Response(null,{status:405})
+ if(route==='/device/check')return json({authorized:true})
  let body=await req.text()
  if(body.length>1700000)return json({error:'Too large'},413)
  let msg

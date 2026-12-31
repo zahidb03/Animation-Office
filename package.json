@@ -1,6 +1,6 @@
 {
   "name": "animation-office",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Animation Office for Windows",
   "author": "Animation Office",
@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
-    "dist": "electron-builder --win nsis portable zip --x64"
+    "dist": "electron-builder --win msi --x64 --publish never && npm run portable",
+    "portable": "tar.exe -acf dist/Animation-Office-Portable-x64.zip -C dist/win-unpacked ."
   },
   "devDependencies": {
     "electron": "39.8.10",
@@ -35,21 +36,14 @@
       }
     ],
     "win": {
-      "signAndEditExecutable": false,
-      "target": [
-        "nsis",
-        "portable",
-        "zip"
-      ]
+      "icon": "app/studio.ico",
+      "signAndEditExecutable": false
     },
-    "nsis": {
+    "msi": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "Animation-Office-Setup.exe",
-      "deleteAppDataOnUninstall": false
-    },
-    "portable": {
-      "artifactName": "Animation-Office-Portable.exe"
+      "runAfterFinish": false,
+      "artifactName": "Animation-Office-Setup-x64.msi"
     }
   }
 }

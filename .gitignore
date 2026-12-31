@@ -1,2 +1,26 @@
 node_modules/
 dist/
+release/
+hire-records.json
+.env*
+.dev.vars*
+.wrangler/
+*.sqlite*
+*.db
+*.log
+*.exe
+*.msi
+*.zip
+*.pem
+*.key
+*.pfx
+bridge.json
+Reference/
+Editing/
+Banayi Videos/
+Memories/
+Community/
+Agents/
+Skills/
+CHATBOX.md
+PLAN.md
