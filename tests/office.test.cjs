@@ -21,7 +21,7 @@ test('memory conflict, chat export and SQLite restart',t=>{
  assert.equal(next.read().logs[-1][0].text,'Pehla shot')
  next.close()
 })
-test('Generate and import audio/video, reject incomplete tests, approve one hire',async t=>{
+test('Reference import works but manual assessment cannot hire',async t=>{
  let {s,state}=setup(t)
  let src=s.file('Editing/fixture.mp4')
  require('node:child_process').execFileSync(binary('ffmpeg'),['-v','error','-f','lavfi','-i','testsrc=size=320x180:rate=24','-f','lavfi','-i','sine=frequency=490','-t','3','-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac',src],{windowsHide:true})
@@ -34,8 +34,7 @@ test('Generate and import audio/video, reject incomplete tests, approve one hire
  assert.throws(()=>s.save(state))
  c.review.audio=true;c.id='sample';c.review.candidate=c.id
  state.references=[{id:x.id,review:c.review}]
- assert.equal(s.save(state),'Saved')
- assert.equal(s.read().agents[5].salary,60)
+ assert.throws(()=>s.save(state),/Reserve a desk/)
 })
 test('background watcher accepts a correlated reply only once',async t=>{
  const {s}=setup(t)
@@ -74,7 +73,7 @@ test('Legacy applicant keeps evidence and each seat is reserved only once',()=>{
  assert.equal(state.agents[6].pending,true)
  assert.equal(eligible(state.agents[5].application),false)
 })
-test('MCP initialize, access boundaries, claim and reply with a local SQLite adapter',async()=>{
+test('MCP initialize, access boundaries, claim and reply with a local SQLite adapter and review sync',async t=>{
  let worker=(await import('../mcp-server/worker.mjs')).default
  const db=new (require('node:sqlite').DatabaseSync)(':memory:')
  db.exec(fs.readFileSync(path.join(__dirname,'../mcp-server/schema.sql'),'utf8'))
@@ -90,5 +89,44 @@ test('MCP initialize, access boundaries, claim and reply with a local SQLite ada
  assert.ok((await call('claim_task')).result.content[0].text.includes(id))
  await call('post_reply',{task_id:id,status:'done',message:'fixture result'})
  assert.equal((await post('sync',{id})).reply.message,'fixture result')
+ const {s,state}=setup(t)
+ const {reviewCycle}=require('../app/reviews.cjs')
+ require('../app/onboarding.cjs').migrate(state,[{name:'First'},{name:'Second'}])
+ s.save(state)
+ const send=q=>post('reviews',q,env.DEVICE_KEY)
+ const cycle=()=>reviewCycle(s,send,()=>{})
+ assert.equal((await post('reviews',{})).error,'Unauthorized')
+ assert.equal((await cycle()).changed,0)
+ const list=async()=>JSON.parse((await call('list_pending_reviews')).result.content[0].text)
+ const [first,second]=await list()
+ const f=s.file('Editing/sync.mp4')
+ const clip=audio=>{
+  require('node:child_process').execFileSync(binary('ffmpeg'),['-y','-v','error','-f','lavfi','-i','testsrc=size=160x100:rate=12',...audio?['-f','lavfi','-i','sine=frequency=440']:[],'-t','2','-pix_fmt','yuv420p','-c:v','libx264',f],{windowsHide:true})
+  const b=fs.readFileSync(f)
+  return {source_sha256:require('node:crypto').createHash('sha256').update(b).digest('hex'),clip_base64:b.toString('base64')}
+ }
+ const e={candidate_id:first.candidate_id,candidate_name:first.candidate_name,source_name:'test.mp4',...clip(false),role:'Editor',salary_gems:123,script:'Pattern',frame_notes:'Bars',audio_notes:'Tone',weakness:'Test',rating:8,frames_checked:true,audio_checked:true,verdict:'pass'}
+ const submit=async x=>(await call('submit_hire_review',{...e,...x})).result
+ for(const bad of [{audio_checked:false},{frames_checked:false},{candidate_name:'Wrong'},{rating:11},{script:''},{clip_base64:''}])assert.ok((await submit(bad)).isError)
+ assert.ok(!(await submit()).isError)
+ assert.equal((await cycle()).errors.length,1)
+ assert.equal(s.read().agents[5].pending,true)
+ await cycle()
+ assert.equal((await list())[0].state,'rejected')
+ Object.assign(e,clip(true))
+ assert.ok(!(await submit({verdict:'fail'})).isError)
+ await cycle()
+ assert.equal(s.read().agents[5].pending,true)
+ assert.equal(s.read().agents[5].application.remote.state,'failed')
+ assert.ok(!(await submit()).isError)
+ assert.ok((await submit()).isError)
+ const next={candidate_id:second.candidate_id,candidate_name:second.candidate_name}
+ assert.ok((await submit(next)).isError)
+ assert.ok(!(await submit({...next,source_sha256:'a'.repeat(64)})).isError)
+ await cycle()
+ assert.equal(s.read().agents[5].pending,false)
+ assert.equal(s.read().agents[6].application.remote.state,'rejected')
+ assert.equal((await list()).length,1)
+ assert.equal((await cycle()).changed,0)
  db.close()
 })

@@ -53,20 +53,53 @@ function office(root,signal=()=>{}){
    write('Agents/desk-'+(i+1)+'.json',JSON.stringify({...a,memory:info.rel},null,2))
   }
  }
+ function applyReview(i,id,audit){
+  const state=read(),a=state.agents[i],c=a.application
+  if(!/^[a-f0-9-]{36}$/.test(id)||!a.pending||c?.id!==id||c.remote?.revision>=audit.revision)throw Error('Stale review')
+  c.remote={...audit,unconfirmed:true}
+  if(audit.state!=='rejected'){
+   c.review={candidate:id,ref:audit.rel,rating:audit.rating,weak:audit.weak,script:audit.script,frames:true,audio:true,pass:audit.state==='hired'}
+   a.weak=audit.weak
+   if(c.review.pass){
+    a.pending=false
+    if(!c.role?.trim())a.role=c.role=audit.role
+    if(a.salary==null)a.salary=c.salary=audit.salary
+    a.hiredAt=new Date().toISOString()
+   }
+  }
+  mkdir('Community/Reviews')
+  write('Community/Reviews/'+id+'-'+audit.revision+'.json',JSON.stringify({name:a.name,candidate:id,...audit},null,2))
+  db.prepare('UPDATE office SET body=? WHERE id=1').run(JSON.stringify(state))
+  try{exportState(state)}catch(e){signal('File failed: '+e.message)}
+ }
+ function ackReview(i,id,revision){
+  const state=read(),c=state.agents[i].application
+  if(c.id===id&&c.remote?.revision===revision){
+   c.remote.unconfirmed=false
+   db.prepare('UPDATE office SET body=? WHERE id=1').run(JSON.stringify(state))
+  }
+ }
  function save(state,draftOnly=false){
   const old=read()
   if(!Array.isArray(state.agents)||state.agents.length<5||state.agents.length>30||state.agents.length<(old?.agents.length||0))throw Error('Invalid seat count')
   for(const [i,a] of state.agents.entries()){
    if(i<5)continue
+   const prior=old?.agents[i],remote=prior?.application?.remote
+   if(!prior&&!a.pending)throw Error('Reserve a desk for Muse review first')
+   if(prior?.pending&&(a.name!==prior.name||a.application?.id!==prior.application.id))throw Error('Seat mismatch')
+   if(remote){
+    if(a.application?.id!==prior.application.id||a.name!==prior.name)throw Error('Seat mismatch')
+    if(remote.state==='hired'&&a.pending){state.agents[i]=prior;continue}
+    a.application.remote=remote
+    a.application.review=prior.application.review
+    if(remote.state==='hired')continue
+   }else if(a.application?.remote)throw Error('Only sync can save Muse evidence')
+   if(prior?.pending&&!a.pending)throw Error('Waiting for Muse review')
    if(a.pending===true){
     if(old?.agents[i]&&!old.agents[i].pending)throw Error('Cannot replace an existing hire')
     continue
    }
-   if(!eligible(a.application))throw Error('Incomplete hiring tests')
-   if(!old?.agents[i]||old.agents[i].pending){
-    const review=state.references?.find(x=>x.id===a.application.review.ref)?.review
-    if(!review?.pass||review.candidate!==a.application.id)throw Error('Candidate-specific assessment required')
-   }
+   if(a.name!==prior.name)throw Error('Cannot replace an existing hire')
   }
   db.prepare('INSERT OR REPLACE INTO office VALUES (1,?)').run(JSON.stringify(state))
   if(draftOnly)return 'Draft saved'
@@ -149,6 +182,6 @@ function office(root,signal=()=>{}){
  reconcile()
  // Windows may coalesce create events before the recursive watcher is ready.
  setTimeout(()=>{if(!closed)reconcile()},900).unref()
- return {file,write,mkdir,read,save,jobs,enqueue,memory,accept,reconcile,mark:(id,s)=>db.prepare('UPDATE jobs SET remote=? WHERE id=?').run(s,id),close(){closed=true;clearTimeout(timer);watcher.close();db.close()}}
+ return {file,write,mkdir,read,save,jobs,enqueue,memory,accept,reconcile,applyReview,ackReview,mark:(id,s)=>db.prepare('UPDATE jobs SET remote=? WHERE id=?').run(s,id),close(){closed=true;clearTimeout(timer);watcher.close();db.close()}}
 }
 module.exports={office,eligible,stages}

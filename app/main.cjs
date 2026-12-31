@@ -35,13 +35,26 @@ function notify(message){
  if(!win.isVisible()&&Notification.isSupported()&&!smoke)new Notification({title:'Animation Office',body:message}).show()
 }
 function files(rel){
+ if(/^Community\/Reviews\/[a-f0-9]{64}\.mp4$/.test(rel))return store.file(rel)
  if(!/^(Reference\/[a-f0-9-]{36}\/(source\.(mov|mp4|mkv|webm|png|jpg|jpeg)|contact.jpg|thumb.jpg)|Community\/Tasks\/[a-f0-9-]{36}\/(note|reply)\.webm)$/.test(rel))throw Error('Unknown media')
  return store.file(rel)
 }
 async function sync(){
  if(!config||syncing)return
  syncing=true
+ const active=config
+ let reviewErrors=[]
  try{
+  const result=await require('./reviews.cjs').reviewCycle(store,async payload=>{
+   if(config!==active||active.url!==origin)throw Error('Verify device connection')
+   const res=await fetch(origin+'/reviews',{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+safeStorage.decryptString(Buffer.from(active.secret,'base64')),'Content-Type':'application/json'},body:JSON.stringify(payload)})
+   if(!res.ok)throw Error('Review endpoint HTTP '+res.status)
+   if(config!==active)throw Error('Disconnected')
+   return res.json()
+  },notify)
+  reviewErrors=result.errors
+  if(!reviewErrors.length&&store.read()?.agents.some(a=>a.application))status='Review sync complete'
+  if(result.changed)notify('Reviews updated')
   for(let j of store.jobs()){
    if(j.reply||j.payload.after&&!store.jobs().find(a=>a.id===j.payload.after)?.reply)continue
    const p=j.payload
@@ -67,7 +80,7 @@ async function sync(){
    if(result.reply&&result.reply.task_id===j.id&&store.accept(result.reply))status='Connected · reply received'
   }
  }catch(e){status='Sync failed · '+e.message}
- finally{syncing=false;notify(status)}
+ finally{syncing=false;if(reviewErrors.length)status=reviewErrors[0];notify(status)}
 }
 async function handle(e,action,x){
  if(!allowed(e))throw Error('Unknown window')
@@ -79,14 +92,14 @@ async function handle(e,action,x){
  case 'memory':return store.memory(x.i,x.text,x.expected)
  case 'hire':return eligible(x)
  case 'send':{const r=store.enqueue(x);notify('Pending · #'+r.n);return r}
- case 'poll':return {status,linked:!!config,updates,jobs:store.jobs().map(j=>({...j,audio:fs.existsSync(files('Community/Tasks/'+j.id+'/reply.webm'))}))}
+ case 'poll':return {status,linked:!!config,updates,reviews:(store.read()?.agents||[]).filter(a=>a.application?.remote),jobs:store.jobs().map(j=>({...j,audio:fs.existsSync(files('Community/Tasks/'+j.id+'/reply.webm'))}))}
  case 'retry':store.reconcile();await sync();return status
  case 'pair-id':return {origin,fingerprint:pairing().digest}
  case 'pair':{
   const {encrypted}=pairing()
   const res=await fetch(origin+'/device/check',{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+safeStorage.decryptString(encrypted)},body:'{}'})
   if(!res.ok||!(await res.json()).authorized)throw Error('Device not approved. Update Worker and verify DEVICE_FINGERPRINT.')
-  const result=await dialog.showMessageBox(win,{message:'Device verified. Sync pending and future tasks, recent room messages, memory summaries, contact sheets and voice notes with '+origin+'?',buttons:['Cancel','Enable sync'],cancelId:0,defaultId:0})
+  const result=await dialog.showMessageBox(win,{message:'Sync candidate names and IDs, tasks, recent messages, memory summaries, sheets and voice notes with '+origin+'? Verified Muse passes will activate desks automatically.',buttons:['Cancel','Enable sync'],cancelId:0,defaultId:0})
   if(result.response!==1)return 'Cancelled'
   let next={url:origin,secret:encrypted.toString('base64')}
   fs.writeFileSync(cfg(),JSON.stringify(next))

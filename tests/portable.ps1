@@ -1,4 +1,4 @@
-param([ValidateSet('dist','release')][string]$BuildFolder='dist')
+param([ValidateSet('dist','release','preview')][string]$BuildFolder='dist')
 $ErrorActionPreference = 'Stop'
 $dist = (Resolve-Path "$PSScriptRoot\..\$BuildFolder").Path
 $target = Join-Path $dist ("test portable " + [guid]::NewGuid().ToString('N'))

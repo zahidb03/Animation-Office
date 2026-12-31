@@ -7,45 +7,46 @@ module.exports=async (store,win,importMedia)=>{
  const reload=async()=>{const done=require('node:events').once(win.webContents,'did-finish-load');win.reload();await done}
  const js=code=>win.webContents.executeJavaScript('(async()=>{'+code+'})()')
  await reload()
- await js(`await saves;hire(A[5].application.id)
- $('#candidate').elements.role.value='Animator'
- $('#candidate').dispatchEvent(new Event('input'))
- modal.close();await new Promise(r=>setTimeout(r,200));await saves`)
- assert.equal(store.read().agents[5].role,'Animator')
- assert.equal(store.read().agents[5].salary,15)
+ await js("await saves;visit(5);applicants()")
+ const fs=require('node:fs'),{reviewCycle}=require('./reviews.cjs')
+ const assertSeats=async n=>assert.equal(await js("return $('#online').textContent"),n+' hired · '+(10-n)+' pending · 20 open seats')
+ await assertSeats(5)
+ const replies=new Map(),seen=[]
+ const send=async q=>{
+  if(q.state){seen.push(q.state);return q}
+  return {id:q.id,state:'submitted',revision:1,evidence:replies.get(q.id)}
+ }
+ const before=store.read()
+ for(const [i,a] of before.agents.entries()){
+  if(!a.pending)continue
+  const f=store.file('Editing/test'+i+'.mp4')
+  require('node:child_process').execFileSync(require('./media.cjs').binary('ffmpeg'),['-v','error','-f','lavfi','-i','testsrc=size=160x100:rate=12','-f','lavfi','-i','sine=frequency='+(450+i*70),'-t','2','-vf','hue=h='+i*30,'-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac',f],{windowsHide:true})
+  let b=fs.readFileSync(f)
+  replies.set(a.application.id,{candidate_id:a.application.id,candidate_name:a.name,role:'Editor',salary_gems:i*10,source_sha256:require('node:crypto').createHash('sha256').update(b).digest('hex'),source_name:'fixture.mp4',clip_base64:b.toString('base64'),script:'Test pattern',frame_notes:'Bars',audio_notes:'Sine',weakness:'Fixture only',rating:8,frames_checked:true,audio_checked:true,verdict:'pass'})
+ }
+ const result=await reviewCycle(store,send,()=>{})
+ assert.deepEqual(result,{changed:5,errors:[]})
+ assert.equal(seen.length,5)
+ await js("await poll();modal.close();visit(5);await saves")
+ await assertSeats(10)
+ store.save(before)
+ assert.equal((await reviewCycle(store,send,()=>{})).changed,0)
  await reload()
- assert.equal(await js("visit(5);return A.length===10&&floor===1&&A[5].pending&&A[5].role==='Animator'"),true)
- console.log('Draft close + reload, five reserved seats and second floor passed')
- const f=store.file('Editing/test.mp4')
- const ffmpeg=require('./media.cjs').binary('ffmpeg')
- require('node:child_process').execFileSync(ffmpeg,['-v','error','-f','lavfi','-i','testsrc=size=320x180:rate=24','-f','lavfi','-i','sine=frequency=490','-t','3','-pix_fmt','yuv420p','-c:v','libx264','-c:a','aac',f],{windowsHide:true})
- const media=await importMedia(store,f,'Smoke')
- win.webContents.setAudioMuted(true)
- await js(`data.references.unshift(${JSON.stringify(media)})
- hire(A[5].application.id);$('#videoReview').click()
- for(let i=0;i<60&&!$('#importForm');i++)await new Promise(r=>setTimeout(r,100))
- if(!$('#importForm'))throw Error('No video library')
- review(0)
- $('#sheet').open=true
- const clip=$('#clip')
- await clip.play()
- await new Promise(r=>setTimeout(r,1200))
- if(!$('#sheet img').naturalWidth||clip.currentTime<=0)throw Error('Review failed to load')
- clip.pause()
- const form=$('#reviewForm')
- form.elements.frames.checked=form.elements.audio.checked=true
- form.elements.rating.value=8;form.elements.weak.value='Synthetic review'
- form.elements.pass.value='Pass';form.requestSubmit()
- for(let i=0;i<60&&!$('#candidate');i++)await new Promise(r=>setTimeout(r,100))
- await saves
- if(!$('#candidate')?.elements.review.value)throw Error('Review not linked')
- modal.close();await new Promise(r=>setTimeout(r,200));await saves`)
- assert.equal(store.read().agents[5].application.review.ref,media.id)
- console.log('Synthetic MP4 playback + contact sheet + review linking passed')
- await js(`hire(A[5].application.id);let f=$('#candidate');f.elements.cv.value='Fixture CV';f.elements.minutes.value='15'
- boot.stages.forEach((_,i)=>{f.elements['p'+i].value='Pass';f.elements['n'+i].value='Fixture evidence'})
- f.requestSubmit();for(let i=0;i<60&&A[5].pending;i++)await new Promise(r=>setTimeout(r,100));await saves`)
- assert.equal(store.read().agents[5].pending,false)
- assert.equal(store.read().agents.length,10)
- console.log('Reserved seat approval without duplicate passed')
+ await js("await saves;visit(5);assessment(5);let v=document.querySelector('#assessment video');v.muted=true;await v.play();v.pause();modal.close()")
+ await assertSeats(10)
+ let after=store.read()
+ assert.equal(after.agents.length,10)
+ for(let i=5;i<10;i++){
+  let a=after.agents[i]
+  assert.equal(a.pending,false)
+  assert.equal(a.salary,i===5?15:i*10)
+  assert.equal(a.desk.floor,2)
+  assert.equal(a.desk.number,i-4)
+  assert.ok(Array.isArray(after.logs[i])&&a.application.remote.frameCount>=3&&a.application.remote.audioSamples>=8000)
+ }
+ console.log('Synthetic transport + 5 MP4/AAC fixtures, FFmpeg evidence checks, salaries, desks, chat records, playback, live counts, stale save and restart PASS')
+ if(process.env.AO_TEST_CAPTURE==='1'){
+  await js(`document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;bottom:12px;left:26%;background:#151618;color:white;z-index:9999;padding:12px;font-weight:bold">SYNTHETIC TEST ONLY · 5 fixture hires · No live Muse evidence</div>');await new Promise(r=>setTimeout(r,1100))`)
+  fs.writeFileSync(require('node:path').join(process.cwd(),'fixture-proof.png'),(await win.webContents.capturePage()).toPNG())
+ }
 }
