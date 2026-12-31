@@ -252,7 +252,7 @@ async function showQueue(){
 }
 function settings(){
  show('Connection',`<small id="diskStatus">${esc($('#disk').textContent)} · F:&#92;Animation Office</small><form id="connect">
- <label>Worker origin<input type="url" name="url" placeholder="https://office.example.org" required></label>
+ <label>Worker origin<input type="url" name="url" placeholder="https://animation-office.zahidsabir03.workers.dev" required></label>
  <label>Device key<input type="password" autocomplete="off" name="key" required></label>
  <button class="dark">Enable sync</button></form>
  <button onclick="run('connect',null).then(showQueue)">Disconnect</button><button class="border" onclick="showQueue()">Task queue</button>
