@@ -82,7 +82,7 @@ button{touch-action:manipulation}
 @media(max-width:390px){#destination svg{display:none}.float button{padding:4px}#expand{padding:6px}nav button{padding:7px 3px}.top small{font-size:10px}}
 /* Poses and interaction */
 #scene .picked .plate,#scene .talking .plate{fill:#20222c;stroke:#20222c}
-#scene .picked text,#scene .talking text{fill:white}
+#scene .picked text:not(.eventLabel),#scene .talking text:not(.eventLabel){fill:white}
 #tags .picked path{stroke:white}
 #tags,.station,.lounge,.conference{transition:opacity .3s}
 #scene.moving #tags,#scene:not([data-place="work"]) #tags{opacity:0;pointer-events:none}
@@ -96,7 +96,7 @@ button{touch-action:manipulation}
 .face{animation:nod 4.4s ease-in-out var(--lag) infinite;transform-origin:0 -65px}
 .steam{animation:steam 2.3s ease-out infinite}
 .cursor{animation:cursor 4s ease-in-out infinite}
-.work .leftArm,.work .rightArm{animation:type .5s ease-in-out var(--lag) infinite alternate}
+[data-tool="Typing"] .work .leftArm,[data-tool="Typing"] .work .rightArm{animation:type .5s ease-in-out var(--lag) infinite alternate}
 .work .leftArm{animation-direction:alternate-reverse}
 .walking .torso{transform:translateY(-4px);animation:stepUp .28s ease-in-out infinite alternate}
 .walking .arms,.walking .seated,.personArt:not(.walking) .legs,.tea .arms{display:none}
@@ -177,8 +177,21 @@ summary{cursor:pointer;font-weight:600}
 .history{margin-top:10px;padding:10px 0 0;border-top:1px solid var(--line);font-size:12px}
 .history div{padding:7px 0}.history summary{color:#565c67}
 #disk{max-width:160px}#modal:has(#reviewForm){width:680px}#modal img{object-fit:contain}.card p{white-space:pre-wrap}#modal form button{margin-top:10px}#clip{background:#16181d}#toast{z-index:10}#modal{scrollbar-width:thin}
+#connection{font-size:12px;background:#f2f3f6;padding:7px 10px;border-radius:20px}#connection.online{background:#e5f5ed;color:#146640}
+#activity:not(:empty){margin:10px 16px 0;padding:9px 12px;border-radius:12px;font-size:12px;background:#f3f5f9;overflow:auto;max-height:130px;overflow-wrap:anywhere}
+#activity.blocked{background:#fff0e9;color:#992c18;border:1px solid #f3c4b4}
+#activity button{margin:5px;padding:5px}
+#message{cursor:text;height:80px;padding:10px;font-size:15px;background:#f7f8fb;border-radius:10px}
+#message:focus{outline:2px solid #3164cb;background:white}.compose:focus-within{border-color:#3164cb}
+.compose .row{margin-top:8px}#send,#record,.liveCall button{padding:11px 14px;border-radius:10px;font-weight:600}#record{background:#e9eef8;color:#233f7e}#send:disabled{opacity:.35}#hint{color:#934025}
+.avatar:after{background:var(--presence,#89909c)}
+#scene .face,#scene .cursor,#scene .cup{animation:none}
+#scene [data-tool="Reading"] .face{animation:nod 2s infinite alternate}
+#scene [data-tool="Terminal"] .cursor{animation:cursor 2s infinite}
+#scene [data-tool="Rendering"] .eventLabel{animation:breathe 1s infinite alternate}
+#log .msg p{white-space:pre-wrap}#chat:has(.liveCall) #message{height:46px}
 </style>
-<header><button class="mobile" onclick="document.querySelector('aside').classList.toggle('open')" aria-label="Team">☰</button><div class="brand row"><svg class="logo" width="37" height="37" viewBox="0 0 24 24" fill="white"><path d="M1 7 12 1l11 6-11 6zM1 11l11 6 11-6v4l-11 6-11-6z"/></svg>Animation Office</div><nav id="nav"></nav><small id="disk">Pending</small><span id="clock" class="push"></span><button id="bell" onclick="work()" title="Deadline alerts"></button><div class="row owner"><span class="z">Z</span><b>Zahid<small>Studio owner</small></b></div></header>
+<header><button class="mobile" onclick="document.querySelector('aside').classList.toggle('open')" aria-label="Team">☰</button><div class="brand row"><svg class="logo" width="37" height="37" viewBox="0 0 24 24" fill="white"><path d="M1 7 12 1l11 6-11 6zM1 11l11 6 11-6v4l-11 6-11-6z"/></svg>Animation Office</div><nav id="nav"></nav><button id="connection" onclick="settings()">Connecting…</button><small id="disk">Pending</small><span id="clock" class="push"></span><button id="bell" onclick="work()" title="Deadline alerts"></button><div class="row owner"><span class="z">Z</span><b>Zahid<small>Studio owner</small></b></div></header>
 <main><aside></aside><section id="stage"><svg id="scene" xmlns="http://www.w3.org/2000/svg"></svg><div class="row top"><div><h2 id="place">Studio floor</h2><small id="online"></small></div><button class="dark" onclick="callRoom(room)" id="group"></button></div><div id="level" hidden></div><div id="speaking" hidden></div><div class="row bottom"><div class="float row" id="zoom"></div><button class="float" id="expand" onclick="focusStage()" title="Focus view"></button><div id="destination"></div></div></section><section id="chat"></section></main>
 <dialog id="modal"><div class="row"><h2 id="title"></h2><button class="push" onclick="modal.close()" aria-label="Close">✕</button></div><div id="body"></div></dialog><div role="status" id="toast"></div>
 <script type="application/json" id="officeRecords">{}</script>
@@ -187,7 +200,7 @@ const $=s=>document.querySelector(s),modal=$('#modal'),body=$('#body'),scene=$('
 const icons={expand:'M3 10V3h7 M14 3h7v7 M3 14v7h7 M14 21h7v-7',shrink:'M3 10h7V3M14 3v7h7M3 14h7v7M14 21v-7h7',office:'M3 8l9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',work:'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 13l3 3 5-6',folder:'M2 5h8l2 3h10v12H2z',pay:'M21 8H4a2 2 0 0 1 0-4h14v4 M2 6v14h19V8 M21 12h-6v4h6',bell:'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4z M10 21h4',plus:'M5 12h14 M12 5v14',minus:'M5 12h14',fit:'M21 10a9 9 0 1 0-2 8M21 4v6h-6',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q-1 3-7 1Q3 17 2 6z',team:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2q0-5 8-5t8 5v2 M18 5q5 3 0 6 M20 15q3 1 3 5',chat:'M21 11a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4z',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5 M12 7v.5',coffee:'M3 9h14v5q0 6-6 6H9q-6 0-6-6z M17 10h2a3 3 0 0 1 0 6h-2 M6 3v2 M10 3v2 M14 3v2',mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4',send:'M3 11L21 3l-7 18-3-8z M11 13L21 3',gear:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',hash:'M5 9h15 M4 15h15 M10 4L7 20 M17 4l-3 16'}
 const ic=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 const api=window.officeAPI,boot=api.init(),run=api.run
-let officeState=boot.state,board={jobs:[],updates:{},status:'NOT TESTED'},preview,root=true,busy=false,job=null,models={voice:true},saves=Promise.resolve(),syncToken=0
+let officeState=boot.state,board={jobs:[],events:[],updates:{},status:'NOT TESTED'},preview,root=true,busy=false,job=null,models={voice:true},saves=Promise.resolve(),syncToken=0
 function save(draftOnly=false){
  const token=++syncToken,state=structuredClone(data)
  $('#disk').textContent='Pending'
@@ -197,14 +210,149 @@ function save(draftOnly=false){
  }).catch(e=>{$('#disk').textContent='Save failed';note(e.message);return false})
  return saves
 }
+function activity(i){
+ const rows=board.events||[]
+ const last=rows.findLast(x=>x.kind==='post_agent_event'&&x.v.agent_id===A[i].name)
+ if(!last)return {status:'idle'}
+ const beat=rows.findLast(x=>x.task===last.task&&x.kind==='heartbeat'&&x.seq>last.seq)
+ const v={...last.v,heartbeat_at:beat?.v.heartbeat_at||last.v.heartbeat_at}
+ const j=board.jobs.find(j=>j.id===last.task)
+ if(j?.reply?.status==='failed')v.status='idle'
+ if(!['done','idle','offline'].includes(v.status)&&Date.now()-Date.parse(v.heartbeat_at)>90000)v.status='offline'
+ return v
+}
+function deskStatus(i){
+ if(A[i].pending)return A[i].application.remote?.state||'Review pending'
+ return activity(i).status
+}
+function refreshTeam(){
+ A.forEach((a,i)=>{
+  const v=activity(i),s=deskStatus(i),blocked=['blocked','waiting_permission'].includes(s)
+  const active=['working','streaming'].includes(s)
+  const tool=active?({file_edit:'Typing',search:'Reading',read:'Reading',command:'Terminal',render:'Rendering'}[v.tool_name]||''):''
+  const color=blocked?'#ba361b':s==='offline'||s==='idle'?'#89909c':s==='done'?'#198357':'#3163c7'
+  const time=v.heartbeat_at?new Date(v.heartbeat_at).toLocaleTimeString():''
+  const label=['idle','offline'].includes(s)?'':v.activity_label||''
+  const info=[s.replaceAll('_',' '),tool,label,time].filter(Boolean).join(' · ')
+  const reason=blocked?v.blocker+' → '+v.next_action:''
+  document.querySelectorAll('[data-state-for="'+i+'"]').forEach(el=>{
+   el.textContent=[s.replaceAll('_',' '),time].filter(Boolean).join(' · ')
+   el.style.color=color;el.closest('.person,.card').style.setProperty('--presence',color)
+   el.closest('.person,.card').title=info+' '+reason
+  })
+  scene.querySelectorAll('[data-agent="'+i+'"]').forEach(el=>{
+   el.dataset.tool=tool
+   if(el.classList.contains('figure'))el.style.visibility=place==='work'||s==='meeting'?'visible':'hidden'
+   const tag=el.querySelector('.eventLabel')
+   if(tag){
+    tag.textContent=(tool||s.replaceAll('_',' '))+(active&&v.progress_percent!=null?' '+v.progress_percent+'%':'')
+    tag.setAttribute('fill',color)
+    let title=el.querySelector('title')
+    if(!title){title=document.createElementNS('http://www.w3.org/2000/svg','title');el.prepend(title)}
+    title.textContent=info+' '+reason
+    const out=board.jobs.find(x=>x.id===v.task_id&&x.remote==='answered'&&x.reply?.status==='done')
+    tag.style.textDecoration=out?'underline':'none'
+    tag.onclick=out?e=>{e.stopPropagation();openOutput(out.n)}:null
+    el.querySelector('ellipse')?.setAttribute('fill',color)
+    el.setAttribute('aria-label',a.name+' · '+info)
+   }
+  })
+  if(i===room&&$('#activity')){
+   const j=board.jobs.find(x=>x.id===v.task_id)
+   const output=s==='done'&&j?.remote==='answered'&&j.reply?.status==='done'
+   const html='<b>'+esc(info)+'</b>'+(reason?'<p>'+esc(reason)+'</p>':'')+(output?'<button class="border" onclick="openOutput('+j.n+')">Open output</button>':'')
+   const panel=$('#activity')
+   panel.className=blocked?'blocked':''
+   if(panel.innerHTML!==html)panel.innerHTML=html
+  }
+ })
+}
+async function openOutput(n){
+ const j=board.jobs.find(x=>x.n===n)
+ try{
+  const r=await run('open-output',j.id)
+  if(typeof r==='number'){modal.close();visit(r);document.querySelector('[data-reply="'+n+'"]')?.scrollIntoView({block:'center'})}
+  await poll()
+ }catch{note('Output nahi khula. File, link aur task ka result check karein.')}
+}
 function updateAI(){
- let el=$('#aiStatus')
- if(el)el.textContent=board.jobs.filter(x=>!x.reply).length+' pending · '+board.status
+ const badge=$('#connection')
+ badge.textContent=board.linked?'● Connected':board.status==='Connecting…'?'Connecting…':board.configured?'Reconnect':'Connect'
+ badge.className=board.linked?'online':''
+ badge.title=board.status
+ const el=$('#aiStatus'),jobs=board.jobs.filter(j=>j.payload.room===room)
+ const j=jobs.at(-1)
+ if(el)el.textContent=j?'#'+j.n+' · '+jobStatus(j):board.linked?'Ready':board.status
+ if($('#hint'))$('#hint').textContent=draftErrors[room]|| (room>=0&&A[room].pending?'Hire abhi pending hai.':!board.linked?'Sirf local queue. '+board.status:j&&board.errors?.[j.id]?'Bhej nahi sake. '+board.errors[j.id]:'')
+ if($('#send'))$('#send').disabled=busy||!$('#message').value.trim()||!!A[room]?.pending
+ if($('#queueRows'))renderQueue()
 }
-function status(j){
- let update=board.updates[j.id]?.filter(x=>x.op==='set_cabin_status').at(-1)
- return j.reply?.status||update?.value||(j.remote==='claimed'?'claimed':'pending')
+function jobStatus(j){
+ if(j.reply)return j.reply.status==='failed'?'Failed · '+j.reply.message:'Reply received'
+ if(board.errors?.[j.id])return 'Failed · '+board.errors[j.id]
+ const v=activity(j.payload.desk)
+ if(v.task_id===j.id)return v.status==='done'?'Output ready · awaiting reply':v.status+' · '+(v.blocker||v.activity_label)
+ return j.remote==='claimed'?'Claimed by Muse':j.remote==='sent'?'Sent · awaiting Muse':j.payload.after?'Queued in order':'Queued locally'
 }
+async function showQueue(){
+ await poll()
+ show('Task queue','<div class="row"><button class="border" onclick="settings()">Connection</button><button class="border" onclick="debugLog()">Event log</button></div><div id="queueRows"></div>')
+ renderQueue()
+}
+function renderQueue(){
+ const box=$('#queueRows')
+ const html='<small>'+esc(board.status)+(board.version===3?' · Update Worker for events':'')+'</small>'+board.jobs.slice().reverse().map(j=>{
+  const rows=board.events.filter(x=>x.task===j.id)
+  const sent=rows.find(x=>x.kind==='sent'||x.kind==='claimed')
+  const claim=rows.find(x=>x.kind==='claimed')
+  const reply=rows.find(x=>x.kind==='reply')
+  const start=Date.parse(j.payload.created_at)
+  const elapsed=t=>Math.max(0,(t-start)/1000).toFixed(1)+'s'
+  return '<div class="card"><b>#'+j.n+' · '+esc(j.payload.agent)+'</b><p>'+esc(j.payload.title)+'</p>'+esc(jobStatus(j))+'<small>'+esc(date(start))+(sent?' · Sent '+elapsed(sent.at):'')+(claim?' · Claimed '+elapsed(claim.at):'')+(reply?' · Reply '+elapsed(reply.at):'')+'</small>'+(j.remote==='answered'&&j.reply?.status==='done'&&rows.some(x=>x.kind==='post_agent_event'&&x.v.status==='done')?'<button onclick="openOutput('+j.n+')">Open output</button>':'')+rows.filter(x=>typeof x.v==='string').map(x=>'<p>'+esc(x.kind+' · '+x.v)+'</p>').join('')+'</div>'
+ }).join('')
+ if(box.innerHTML!==html)box.innerHTML=html
+}
+function debugLog(){
+ show('Event log',board.events.slice().reverse().map(x=>'<details class="card"><summary>'+esc(new Date(x.at).toLocaleString()+' · '+x.source+' · '+x.kind)+'</summary><small>'+esc(x.task)+'</small><p>'+esc(JSON.stringify(x.v,null,2))+'</p></details>').join('')||'No events')
+}
+async function settings(){
+ await poll()
+ const known=board.configured
+ const device=known?null:await run('pair-id')
+ show('Connection','<div class="card"><b>Cloudflare Worker</b><p>'+esc(board.status)+'</p></div>'+
+ (known?'':'<label>Public device fingerprint<input readonly onclick="this.select()" value="'+device.fingerprint+'"></label>')+
+ (board.linked?'':'<button class="dark" id="pair">'+(known?'Reconnect':'Connect')+'</button>')+'<button onclick="showQueue()">Queue</button>')
+ if($('#pair'))$('#pair').onclick=async e=>{
+  e.target.disabled=true
+  try{await run(known?'retry':'pair');await settings()}catch{note('Device ki ijazat ya internet check karein.');e.target.disabled=false}
+ }
+}
+function pay(){
+ let rows=board.events.filter(x=>x.kind==='pay')
+ show('Salary · Gems',A.map((a,i)=>{
+  const jobs=board.jobs.filter(j=>j.payload.desk===i),mine=rows.filter(x=>jobs.some(j=>j.id===x.task))
+  const sum=k=>mine.reduce((n,x)=>n+x.v[k],0)
+  const ready=jobs.filter(j=>j.remote==='answered'&&j.reply?.status==='done'&&!mine.some(x=>x.task===j.id)&&board.events.some(x=>x.task===j.id&&x.kind==='post_agent_event'&&x.v.status==='done'))
+  return '<div class="card"><b>'+esc(a.name)+'</b><small>Monthly · '+money(a.salary)+' · Prior bonus '+money(a.bonus||0)+'</small><p>Earned '+sum('salary')+' · Bonus '+sum('bonus')+' · Deductions '+sum('deduction')+'</p>'+ready.map(j=>'<button class="border" onclick="openOutput('+j.n+')">Output #'+j.n+'</button><button onclick="award('+j.n+')">Record</button>').join('')+'</div>'
+ }).join(''))
+}
+function award(n){
+ const id=board.jobs.find(j=>j.n===n).id
+ if(!board.events.some(x=>x.task===id&&x.kind==='opened'))return note('Pehle output khol kar check karein.')
+ show('Verify output #'+n,'<form id="award">'+['salary','bonus','deduction'].map(k=>'<label>'+k+'<input required type="number" min="0" max="999999999" value="0" name="'+k+'"></label>').join('')+'<label>Reason<input required name="reason"></label><button class="dark">Confirm output & record</button></form>')
+ $('#award').onsubmit=async e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target))
+  await run('pay',{id,salary:+f.salary,bonus:+f.bonus,deduction:+f.deduction,reason:f.reason})
+  await poll();pay()
+ }
+}
+
+
+
+
+
+
+
 async function poll(){
  let snapshot=await run('poll')
  board=snapshot
@@ -219,6 +367,17 @@ async function poll(){
   if(modal.open&&$('#hiringList'))applicants()
   if(modal.open&&$('#assessment'))assessment(+$('#assessment').dataset.seat)
  }
+ for(const x of board.events){
+  if(x.kind!=='post_agent_event')continue
+  const j=board.jobs.find(j=>j.id===x.task)
+  if(!j)continue
+  const v=x.v,r=v.minutes&&[-2,-3].includes(j.payload.room)?j.payload.room:-4
+  const parts=[v.plan&&'Plan · '+v.plan,v.minutes&&'Minutes · '+v.minutes,v.action_items&&'Actions · '+v.action_items,v.check&&'Check · '+v.check+' · '+v.rating+'/10',v.lesson&&'Seekh · '+v.lesson].filter(Boolean)
+  const history=data.logs[r]??=[]
+  if(!parts.length||history.some(m=>m.audit===x.seq))continue
+  history.push({audit:x.seq,i:j.payload.desk,text:parts.join('\n'),t:Date.parse(v.heartbeat_at),source:'Muse MCP'})
+  save();if(room===r)log()
+ }
  for(let j of board.jobs){
   if(!j.reply)continue
   let {room:r,desk:i}=j.payload,history=data.logs[r]??=[]
@@ -232,54 +391,58 @@ async function poll(){
 }
 function sendChat(e){
  e.preventDefault();let input=$('#message'),s=input.value.trim()
- if(!s||busy)return
+ if(!s||busy||A[room]?.pending)return
  input.value='';drafts[room]=''
- talk(room,s,call?.r===room?call:null)
+ const r=room;talk(r,s).then(ok=>{if(!ok&&!input.value){input.value=s;drafts[r]=s}updateAI()})
 }
 async function talk(r,text,c=null,audio=null){
- busy=true
+ draftErrors[r]='';busy=true;updateAI()
  try{
+  const targets=respondents(r,text,c)
+  if(!targets.length)throw Error('Koi hired agent nahi mila.')
   add(r,-1,text,'user')
+  const outgoing=data.logs[r].at(-1)
   if(!await saves)throw Error('Message not queued. Check storage.')
   let after=null
-  for(let i of respondents(r,text,c)){
+  for(let i of targets){
    let result=await run('send',{i,r,text,type:audio?'voice_note':'chat',audio,after})
    after=result.id
+   if(audio&&!outgoing.noteId){outgoing.noteId=result.id;save();log()}
    if(c)(c.history.ids??=[]).push(after)
   }
   if(c){c.busy=false;c.auto=false;setCall(c,'Queued · Check chat for replies');save()}
-  await poll()
- }catch(e){note(e.message);if(c){c.busy=false;setCall(c,'Queue failed')}}
- finally{busy=false}
+  await poll();return true
+ }catch(e){note(e.message);draftErrors[r]='Bhej nahi sake. '+e.message;if(c){c.busy=false;setCall(c,'Queue failed')}return false}
+ finally{busy=false;updateAI()}
 }
-async function showQueue(){
- await poll()
- show('Task queue',`<div class="row"><button class="dark" onclick="run('retry').then(showQueue)">Sync now</button><button class="border" onclick="settings()">Connection</button></div>
- <small>${esc(board.status)} · Muse checks require a separate schedule.</small>
- ${board.jobs.slice().reverse().map(j=>`<div class="card"><b>#${j.n} · ${esc(j.payload.agent)} · ${esc(status(j))}</b><p>${esc(j.payload.title)}</p>
- <small>File ${j.exported?'saved':'failed'} · Remote ${esc(j.remote)}</small>
- ${(board.updates[j.id]||[]).map(u=>'<p>'+esc(u.op)+' · '+esc(u.value)+'</p>').join('')}
- ${j.reply?esc(j.reply.message):''}</div>`).join('')||'<p>No tasks yet</p>'}`)
-}
-async function settings(){
- const {origin,fingerprint}=await run('pair-id')
- show('Connection',`<div class="card"><b>Cloudflare Worker</b><small>${esc(origin)}</small><small>${esc(board.status)}</small></div>
- <label>Public device fingerprint<input id="fingerprint" readonly value="${fingerprint}" onclick="this.select()"></label>
- <small>Approve this exact fingerprint as DEVICE_FINGERPRINT on your Worker. Keep the device key on this PC.</small>
- <p id="linkStatus" role="status"></p><button id="pair" class="dark">Verify &amp; connect</button>
- <button onclick="run('connect',null).then(showQueue)">Disconnect</button><button class="border" onclick="showQueue()">Queue</button>`)
- $('#pair').onclick=async e=>{
-  let b=e.currentTarget,m=$('#linkStatus');b.disabled=true;m.textContent='Verifying…'
-  try{m.textContent=await run('pair');await poll()}catch(err){m.textContent=err.message}
-  finally{b.disabled=false}
- }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 async function profile(i){
  let a=A[i],m=await run('getMemory',i)
  show(a.name,`<form id="profileForm">
  <div class="row"><label>Rank<input name="rank" maxlength="40" value="${esc(a.rank||'Member')}"></label>
  <label>Hearts<input name="hearts" type="number" min="0" value="${a.hearts??1}"></label>
- <label>Bonus · Gems<input name="bonus" type="number" min="0" value="${a.bonus??0}"></label></div>
+ <small>Bonus · ${money(a.bonus||0)}</small></div>
  <label>Weaknesses<textarea name="weak">${esc(a.weak)}</textarea></label>
  <label>Memory · ${esc(m.rel)}<textarea name="memory" rows="6">${esc(m.text)}</textarea></label>
  <details><summary>Test history</summary>${Object.entries(a.application?.results||{}).map(([k,v])=>'<p>'+esc(k)+' · '+esc(v.note)+'</p>').join('')||'No tests recorded'}</details>
@@ -299,7 +462,7 @@ function applicants(){
 function assessment(i){
  const a=A[i],r=a.application.remote
  show(a.name,`<div id="assessment" data-seat="${i}"><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${money(a.salary)}</small>
- <p>${esc(a.role)} · ${esc(r?.state||(a.pending?'Awaiting Muse':'Hired'))}</p>
+ <p>${esc(roleOf(a))} · ${esc(r?.state||(a.pending?'Awaiting Muse':'Hired'))}</p>
  ${r?.rel?`<video controls style="width:100%" src="studio://office/${esc(r.rel)}"></video><p>${esc(r.sourceName)} · ${r.rating}/10</p>
  ${[['Script',r.script],['Frames',r.frames],['Audio',r.audio],['Weakness',r.weak]].map(([label,v])=>'<div class="card"><b>'+label+'</b><p>'+esc(v)+'</p></div>').join('')}
  <small style="overflow-wrap:anywhere">Source SHA-256 · ${esc(r.source)}</small>`:esc(r?.reason||'')}
@@ -359,6 +522,7 @@ data.references??=[]
 data.calls??=[]
 data.agents.forEach((a,i)=>{data.logs[i]??=[];a.desk={floor:1+Math.floor(i/5),number:1+i%5}})
 for(let h of data.calls)if(h.outcome==='Open')h.outcome='Interrupted'
+const roleOf=a=>({'agent 5':'Editing','agent 3':'Script','arslan':'Animation','agent 4':'QA','agent 1':'Voice',sufyan:'Render',waqas:'Motion',shayan:'QA',tahir:'Diagram',adeel:'Sound'})[a.name.toLowerCase()]||a.role
 const A=data.agents,roomName=r=>r<0?names[-r-1]:A[r].name,fmt=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),money=n=>n==null?'Unset':'Gems '+Number(n).toLocaleString('en-US')
 function note(s){let el=$('#toast');(modal.open?modal:document.body).append(el);el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',4200)}
 function show(t,s){modal.scrollTop=0;$('#title').textContent=t;body.innerHTML=s;if(!modal.open)modal.showModal()}
@@ -534,7 +698,7 @@ function draw(){
   s+=shadow(x,y,120,58)
   put(x+y-10,hot(i,desk(i,x,y),'desk'),'station')
   put(sx+sy-1,chair(sx,sy),'station')
-  tags+=hot(i,label(x+52,y+45,a.name,8),'nameTag')
+  tags+=hot(i,label(x+52,y+45,a.name,8)+at(x+52,y+45,'<rect x="-73" y="31" width="146" height="23" rx="10" fill="white"/><text class="eventLabel" text-anchor="middle" font-size="13" y="47"></text>',8),'nameTag')
   let [ax,ay]=seats[place][j]
   let actor={i,j,x:ax,y:ay,z:ax+ay,kind:'actor',html:hot(i,shadow(0,0,36,13)+worker(i),'figure')}
   layers.push(actor);actors.push(actor)
@@ -702,38 +866,38 @@ $('#group').innerHTML=ic('mic')+'Voice note'
 $('#expand').innerHTML=ic('expand')
 function home(){camera(null);visit(-1);window.scrollTo(0,0)}
 let thinking=-1
-function deskStatus(i){
- if(A[i].pending)return A[i].application.remote?.state||'Review pending'
- if(i===speaker)return finishVoice?'Speaking':'Replied'
- if(i===thinking)return 'Thinking'
- if(call&&(call.r===i||call.r<0&&(call.all||call.floor===floorIndex(i))))return 'In call'
- if(place==='meet')return 'Meeting'
- if(place==='tea')return 'Tea break'
- return data.tasks.some(t=>t.i===i&&!t.done&&t.due<now())?'Overdue':(board.jobs.some(j=>j.payload.desk===i&&!j.reply)?'Waiting':'Idle')
-}
-function refreshTeam(){
- document.querySelectorAll('[data-state-for]').forEach(el=>el.textContent=deskStatus(+el.dataset.stateFor))
-}
+
+
+
+
+
+
+
+
+
+
+
+
 function side(){
-$('aside').innerHTML=`<div class="cap row">ROOMS</div>`+names.map((t,i)=>btn(rooms[i],t,'visit('+(-i-1)+')',room===-i-1?'sel':'')).join('')+`<div class="cap row" style="margin-top:24px">MY TEAM <b>${A.length} / 30</b></div>`+A.map((a,i)=>(floors()>1&&i%DESKS_PER_FLOOR===0?'<div class="cap floorHeading">FLOOR '+(floorIndex(i)+1)+'</div>':'')+`<button class="person ${room===i?'sel':''}" onclick="visit(${i})">${avatar(i)}<span title="${esc(a.role)}">${esc(a.name)}<small data-state-for="${i}">${deskStatus(i)}</small></span><span class="heart push">♥</span></button>`).join('')+btn('plus','Hiring','applicants()','hire border')+`<div class="sidefoot">${btn('gear','Settings','settings()')}<small style="padding:5px 11px">${root?'File bridge':''}</small></div>`
+$('aside').innerHTML=`<div class="cap row">ROOMS</div>`+names.map((t,i)=>btn(rooms[i],t,'visit('+(-i-1)+')',room===-i-1?'sel':'')).join('')+`<div class="cap row" style="margin-top:24px">MY TEAM <b>${A.length} / 30</b></div>`+A.map((a,i)=>(floors()>1&&i%DESKS_PER_FLOOR===0?'<div class="cap floorHeading">FLOOR '+(floorIndex(i)+1)+'</div>':'')+`<button class="person ${room===i?'sel':''}" onclick="visit(${i})">${avatar(i)}<span title="${esc(roleOf(a))}">${esc(a.name)}<small data-state-for="${i}">${deskStatus(i)}</small></span><span class="heart push">♥</span></button>`).join('')+btn('plus','Hiring','applicants()','hire border')+`<div class="sidefoot">${btn('gear','Settings','settings()')}<small style="padding:5px 11px">${root?'File bridge':''}</small></div>`
 refreshScene();if(room>=0&&floors()>1){let el=$('.person.sel');if(el)$('aside').scrollTop=Math.max(0,el.offsetTop-300)}}
 function updateOnline(){refreshTeam();$('#online').textContent=A.filter(a=>!a.pending).length+' hired · '+A.filter(a=>a.pending).length+' pending · '+(30-A.length)+' open seats'}
-let drafts={}
+let drafts={},draftErrors={}
 function openRoom(r,tab=false){
 if($('#message'))drafts[room]=$('#message').value
 if(r>=0&&document.body.classList.contains('focus'))focusStage();room=r;inspect=tab;side();$('aside').classList.remove('open')
 $('#chat').innerHTML=`<div class="row tabs">${btn('chat','Chat','openRoom(room)',!tab?'on':'')}${btn('info','Inspector','openRoom(room,true)',tab?'on':'')}</div>
-<div class="row chathead">${r>=0?avatar(r):ic(rooms[-1-r])}<div><h3>${esc(roomName(r))}</h3><small>${r>=0?esc(A[r].role):''}</small></div>${btn('phone',r>=0?'Voice note':'Group note','callRoom(room)','border push')}</div>
+<div class="row chathead">${r>=0?avatar(r):ic(rooms[-1-r])}<div><h3>${esc(roomName(r))}</h3><small>${r>=0?esc(roleOf(A[r])):''}</small></div>${btn('phone',r>=0?'Voice note':'Group note','callRoom(room)','border push')}</div>
 ${r===-3?'<button class="border" style="margin:10px" onclick="mehfil()">Schedule gathering</button>':''}
-<div id="callBar"></div><div id="aiBar"><button class="border" onclick="showQueue()">Queue</button><small id="aiStatus"></small></div><div id="log" aria-live="polite"></div>${tab?'':`<form class="compose" onsubmit="sendChat(event)"><textarea id="message" maxlength="5000" rows="2" aria-label="Message" placeholder="Message ${esc(roomName(r))}…">${esc(drafts[r]||'')}</textarea><div class="row">${btn('folder','','event.preventDefault();library()')}${btn('mic','','event.preventDefault();if(call?.r===room)listen();else callRoom(room)')}${btn('work','','event.preventDefault();work(room)')}<button id="send" class="dark push" title="Send">${ic('send')}</button></div></form>`}`
+<div id="activity"></div><div id="callBar"></div><div id="aiBar"><button class="border" onclick="showQueue()">Queue</button><small id="aiStatus"></small></div><div id="log" aria-live="polite"></div>${tab?'':`<form class="compose" onsubmit="sendChat(event)"><textarea id="message" maxlength="5000" rows="2" aria-label="Message" placeholder="Yahan message likho" oninput="updateAI()">${esc(drafts[r]||'')}</textarea><div class="row">${btn('folder','','event.preventDefault();library()')}<button type="button" id="record" onclick="callRoom(room)">${ic('mic')} Mic</button>${btn('work','','event.preventDefault();work(room)')}<button id="send" class="dark push" title="Send">${ic('send')} Send</button></div><small id="hint" role="status"></small></form>`}`
 if(!tab)$('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat(e)}}
-renderCall();updateAI();log();if(innerWidth<=720&&document.readyState==='complete')$('#chat').scrollIntoView()}
+renderCall();refreshTeam();updateAI();log();if(innerWidth<=720&&document.readyState==='complete')$('#chat').scrollIntoView()}
 const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 function log(){
 let el=$('#log')
-if(inspect){el.innerHTML=btn('plus','Assign work','work(room)','border')+A.map((a,i)=>room<0||room===i?`<div class="card"><div class="row">${avatar(i)}<b>${esc(a.name)}<small>${esc(a.role)}</small></b><small class="push" data-state-for="${i}">${deskStatus(i)}</small></div><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${esc(personality(i))}</small><br><b>Needs</b><p>${esc(a.needs)}</p><small>Monthly · ${money(a.salary)}</small>${taskList(i)}${a.application?btn('work','Assessment','assessment('+i+')','dark'):''}${btn('info','Profile & memory','profile('+i+')','border')}${btn('chat','Chat','visit('+i+')')}${btn('phone','Note','callRoom('+i+')')}${btn('pay','Salary','pay()')}${callList(i)}</div>`:'').join('')+'<small>Purchases require Zahid’s approval.</small>';return}
+if(inspect){el.innerHTML=btn('plus','Assign work','work(room)','border')+A.map((a,i)=>room<0||room===i?`<div class="card"><div class="row">${avatar(i)}<b>${esc(a.name)}<small>${esc(roleOf(a))}</small></b><small class="push" data-state-for="${i}">${deskStatus(i)}</small></div><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${esc(personality(i))}</small><br><b>Needs</b><p>${esc(a.needs)}</p><small>Monthly · ${money(a.salary)}</small>${taskList(i)}${a.application?btn('work','Assessment','assessment('+i+')','dark'):''}${btn('info','Profile & memory','profile('+i+')','border')}${btn('chat','Chat','visit('+i+')')}${btn('phone','Note','callRoom('+i+')')}${btn('pay','Salary','pay()')}${callList(i)}</div>`:'').join('')+'<small>Purchases require Zahid’s approval.</small>';return}
 let prev=''
-el.innerHTML=(data.logs[room]||[]).map(({i,text,t,task,audio,failed})=>{let day=new Date(t).toDateString(),sep=prev===day?'':'<div class="today">'+(day===new Date().toDateString()?'Today':day)+'</div>';prev=day;return sep+`<div class="msg">${avatar(i)}<div><b>${i<0?'Zahid':esc(A[i].name)}</b><time>${fmt(t)}</time><p>${failed?'Failed · ':''}${esc(text)}</p>${audio?'<audio style="width:180px" controls src="studio://office/Community/Tasks/'+esc(task)+'/reply.webm"></audio>':''}</div></div>`}).join('')||'<small>No messages yet</small>'
+el.innerHTML=(data.logs[room]||[]).map(({i,text,t,task,noteId,audio,failed})=>{let day=new Date(t).toDateString(),sep=prev===day?'':'<div class="today">'+(day===new Date().toDateString()?'Today':day)+'</div>';prev=day;return sep+`<div class="msg" data-reply="${board.jobs.find(j=>j.id===task)?.n||0}">${avatar(i)}<div><b>${i<0?'Zahid':esc(A[i].name)}</b><time>${fmt(t)}</time><p>${failed?'Failed · ':''}${esc(text)}</p>${noteId?'<audio style="width:180px" controls src="studio://office/Community/Tasks/'+esc(noteId)+'/note.webm"></audio>':''}${audio?'<audio style="width:180px" controls src="studio://office/Community/Tasks/'+esc(task)+'/reply.webm"></audio>':''}</div></div>`}).join('')||'<small>No messages yet</small>'
 el.scrollTop=el.scrollHeight}
 function add(r,i,text,source="task"){(data.logs[r]??=[]).push({i,text,t:now(),source});if(room===r||inspect)log();save()}
 const styles=[['Detail focused',0,.98,.95],['Organized director',0,1.12,1.03],['Precise editor',0,.9,1.05],['Expressive artist',0,1.2,.98],['Calm narrator',0,.8,.89]]
@@ -756,7 +920,7 @@ function voiceProfile(i){
  if(call)return note('End the call before changing a voice.')
  let a=A[i],p=getProfile(i)
  show(a.name+' · Voice & style',`<form id="profile">
- <div class="row">${avatar(i)}<b>${esc(a.role)}<small>Floor ${floorIndex(i)+1} · Desk ${i%5+1}</small></b></div>
+ <div class="row">${avatar(i)}<b>${esc(roleOf(a))}<small>Floor ${floorIndex(i)+1} · Desk ${i%5+1}</small></b></div>
  <label>Personality<input maxlength="100" name="personality" required value="${esc(personality(i))}"></label>
 
  <label>Device voice<select name="voice" id="voiceList"></select></label>
@@ -801,17 +965,25 @@ function speak(s,i,p=getProfile(i)){
  })
 }
 function respondents(r,s,c){
- if(r>=0)return [r]
- const group=A.map((a,i)=>i).filter(i=>!c||c.all||floorIndex(i)===c.floor)
- const named=group.filter(i=>{
-  let name=A[i].name.toLowerCase(),index=s.toLowerCase().indexOf(name)
-  return index>=0&&!/[a-z0-9]/i.test(s[index+name.length]||'')
- })
+ if(r>=0)return A[r].pending?[]:[r]
+ const group=A.map((a,i)=>i).filter(i=>!A[i].pending&&(!c||c.all||floorIndex(i)===c.floor))
+ if(c)return group
+ const named=group.filter(i=>{const t=s.toLowerCase(),n=A[i].name.toLowerCase(),k=t.indexOf(n);return k>=0&&!/[a-z0-9]/i.test(t[k+n.length]||'')})
  if(named.length)return named
- if(c)return group.filter(i=>!A[i].pending)
- let pick=[/colou?r|rang|texture|رنگ/i,/story|style|director|deadline/i,/animatic|timeline|time map/i,/character|sheet|lip sync/i,/voice|arslan|awaz|آواز/i].findIndex(re=>re.test(s))
- return [pick<0?turn++%5:pick]
+ const pick=[[/sound|audio|music/i,'Adeel'],[/motion/i,'Waqas'],[/diagram/i,'Tahir'],[/render/i,'Sufyan'],[/qa|check/i,'Agent 4'],[/script|kahani/i,'Agent 3'],[/animat/i,'Arslan'],[/voice|awaz/i,'Agent 1']].find(([re])=>re.test(s))?.[1]||'Agent 5'
+ return group.filter(i=>A[i].name.toLowerCase()===pick.toLowerCase()).slice(0,1)
 }
+
+
+
+
+
+
+
+
+
+
+
 function setCall(c,s){if(call===c){c.status=s;renderCall();updateAI()}}
 function renderCall(){
  refreshTeam()
@@ -820,17 +992,33 @@ function renderCall(){
  if(!call){panel.innerHTML='';return}
  let c=call
  panel.innerHTML=`<div class="liveCall">
- <div class="row">${ic('mic')}<strong>${esc(roomName(c.r))}</strong>
- <button class="push hangup" onclick="endCall()">${ic('phone')} End</button></div>
- <div id="micMeter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+ <div class="row"><strong>${esc(roomName(c.r))}</strong><time id="elapsed"></time>
+ <button class="push hangup" onclick="endCall()">Cancel</button></div>
+ <div id="micMeter" role="meter" aria-label="Microphone level"><i></i></div>
  <p id="status" role="status">${esc(c.status)}</p>
- ${c.r<0&&floors()>1?'<label class="scope"><input type="checkbox" '+(c.all?'checked':'')+' '+(c.busy?'disabled':'')+' onchange="call.all=this.checked;call.history.members=[...new Set([...call.history.members,...respondents(call.r,String(),call)])];save();renderCall()"> All floors</label>':''}
- <div class="row">${c.stream?`<button id="speak" onclick="listen()" ${c.busy?'disabled':''}>${c.recording?'Send voice':'Speak'}</button>
-`:c.waiting?'':'<button onclick="requestMic(call)">Retry mic</button>'}
- ${c.r!==room?btn('chat','Return','openRoom(call.r)'):''}</div>
- ${c.stream&&!models.voice&&!c.busy?'<small>First voice download · ~80 MB</small>':''}
- </div>`
+ ${c.r<0?'<label><input type="checkbox" '+(c.all?'checked':'')+' onchange="call.all=this.checked;call.history.members=respondents(call.r,String(),call)"> All floors</label>':''}
+ <div class="row">${c.recording?'<button onclick="finishCapture(call)">Stop</button>':c.raw?'<audio controls style="max-width:190px;height:34px" src="'+c.url+'"></audio>':c.waiting||c.busy?'':'<button onclick="requestMic(call)">Retry mic</button>'}
+ ${c.recording||c.raw?'<button id="speak" onclick="sendNote()">Send</button>':''}</div></div>`
 }
+async function sendNote(){
+ const c=call
+ if(!c||c.busy)return
+ if(c.recording){c.send=true;return finishCapture(c)}
+ if(!c.raw)return
+ c.busy=true;setCall(c,'Sending…')
+ if(await talk(c.r,'Voice note',c,c.raw))endCall()
+}
+
+
+
+
+
+
+
+
+
+
+
 function callList(i){
  let rows=data.calls.filter(h=>h.members.includes(i)).slice().reverse()
  return '<details class="history"><summary>Call history · '+rows.length+'</summary>'+rows.map(h=>{
@@ -839,6 +1027,7 @@ function callList(i){
  }).join('')+'</details>'
 }
 function callRoom(r){
+ if(A[r]?.pending||busy)return note('Abhi voice note nahi bhej sakte.')
  if(document.body.classList.contains('focus'))focusStage()
  if(call){openRoom(call.r);return}
  if(r<0)gather(r===-3?'tea':'meet')
@@ -850,14 +1039,16 @@ function callRoom(r){
  requestMic(c)
 }
 function micError(e){
- let policy=document.permissionsPolicy||document.featurePolicy
- if(!isSecureContext)return 'Microphone requires HTTPS or localhost.'
- if(policy?.allowsFeature&&!policy.allowsFeature('microphone'))return 'Microphone blocked by the host. Open in a new tab or allow microphone in the embed.'
- return ({NotAllowedError:'Access denied. Allow the microphone in site and system settings, then retry.',NotFoundError:'No microphone detected. Connect a mic and retry.',NotReadableError:'Mic is busy. Close other audio apps and retry.',SecurityError:'Microphone blocked by the browser or embed.',AbortError:'Microphone interrupted. Retry.'})[e.name]||e.message||'Microphone could not start.'
+ return ({NotAllowedError:'Windows mein microphone ki ijazat dein.',NotFoundError:'Mic nahi mila. Mic lagayein.',NotReadableError:'Mic doosri app mein masroof hai.'})[e.name]||'Mic shuru nahi hua. Windows settings check karein.'
 }
+
+
+
+
+
 async function requestMic(c){
  if(c!==call||c.stream)return
- c.waiting=true;setCall(c,'Allow microphone access or type below.')
+ c.send=false;c.waiting=true;setCall(c,'Starting microphone…')
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Mic API missing. Check Windows settings.')
   await run('mic')
@@ -877,11 +1068,14 @@ async function requestMic(c){
    let rms=Math.sqrt(sum/buf.length),pct=Math.min(100,Math.round(rms*600))
    let meter=$('#micMeter')
    if(meter){meter.firstElementChild.style.width=pct+'%';meter.setAttribute('aria-valuenow',pct)}
-   if(!c.recording)return
    if(rms>.008)c.lastVoice=now()
-   if((c.lastVoice&&now()-c.lastVoice>1300)||now()-c.start>22000)finishCapture(c)
+   if($('#elapsed'))$('#elapsed').textContent=Math.floor((now()-c.start)/1000)+'s'
+   if(now()-c.start>60000)finishCapture(c)
   },70)
-  setCall(c,'Mic ready · Press Speak')
+
+
+
+
   if(!c.busy&&!busy&&!job)beginVoice(c)
  }catch(e){releaseMic(c);c.waiting=false;setCall(c,micError(e)+' Type below to queue a message.')}
 }
@@ -903,23 +1097,33 @@ function beginVoice(c){
  if(job||busy)return note('Wait for AI to finish.')
  try{
   c.outputError='';c.ctx.resume().catch(()=>{})
-  let chunks=[],rec=c.recorder=new MediaRecorder(c.stream)
+  let chunks=[],rec=c.recorder=new MediaRecorder(c.stream,{audioBitsPerSecond:64000})
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
   rec.onstop=async()=>{
    if(c!==call||!c.ctx||c.recorder!==rec)return
    c.recorder=null;c.busy=true
    try{
-    if(!c.lastVoice)throw Error('No speech detected. Press Speak or type.')
-    setCall(c,'Preparing note…')
-    let raw=await new Blob(chunks,{type:rec.mimeType}).arrayBuffer()
+    if(!c.lastVoice)throw Error('Awaz nahi mili. Dobara bol kar dekhein.')
+    const blob=new Blob(chunks,{type:rec.mimeType})
+    const raw=await blob.arrayBuffer()
     if(call!==c)return
-    if(!confirm('Send this voice note to the task queue?')){c.busy=false;setCall(c,'Discarded');return}
-    await talk(c.r,'Voice note',c,raw)
-   }catch(e){c.busy=false;c.auto=false;setCall(c,e.message)}
+    if(raw.byteLength>1050000)throw Error('Note bohat bara hai. Chhota note banayein.')
+    c.raw=raw;c.url=URL.createObjectURL(blob)
+    releaseMic(c);c.busy=false;setCall(c,'Review voice note')
+    if(c.send)sendNote()
+   }catch(e){releaseMic(c);c.busy=false;c.send=false;setCall(c,e.message)}
   }
-  rec.onerror=()=>{rec.onstop=null;c.recording=false;setCall(c,'Recording failed. Retry mic.')}
-  rec.start();c.start=now();c.lastVoice=0;c.recording=true;setCall(c,'Listening… Pause to review.')
- }catch{setCall(c,'Recording unsupported. Check Windows settings.')}
+
+
+
+
+
+
+
+
+  rec.onerror=()=>{rec.onstop=null;releaseMic(c);setCall(c,'Recording failed. Retry mic.')}
+  rec.start();c.start=now();c.lastVoice=0;c.recording=true;setCall(c,'Recording')
+ }catch{releaseMic(c);setCall(c,'Recording shuru nahi hui. Windows settings check karein.')}
 }
 function finishCapture(c){
  if(!c.recording)return
@@ -928,6 +1132,7 @@ function finishCapture(c){
  setCall(c,'Preparing note…')
 }
 function endCall(){
+ if(call?.url)URL.revokeObjectURL(call.url)
  let c=call;if(!c)return
  c.history.end=now()
  c.history.outcome=c.history.replies?'Answered':'No reply'
@@ -938,9 +1143,9 @@ function endCall(){
 }
 window.addEventListener('pagehide',endCall)
 modal.onclose=()=>{if($('#preview'))$('#preview').innerHTML='';if(preview){URL.revokeObjectURL(preview);preview=null}if(previewing)stopVoice()}
-function pay(){show('Monthly salary',`<form id="pay">${A.map((a,i)=>`<label class="row">${avatar(i)}${esc(a.name)}<input style="width:45%" class="push" type="number" min="0" max="999999999" value="${a.salary??''}" placeholder="Unset · Gems"></label>`).join('')}<div class="card">Total · <b id="total"></b><small>Records only. No payment is made.</small></div><button class="dark">Save salaries</button></form>`)
-let f=$('#pay'),vals=()=>Array.from(f.querySelectorAll('input'),el=>el.value===''?null:+el.value)
-f.oninput=()=>$('#total').textContent=money(vals().reduce((a,b)=>a+b,0));f.oninput();f.onsubmit=e=>{e.preventDefault();vals().forEach((v,i)=>{A[i].salary=v;if(A[i].pending)A[i].application.salary=v??''});save();modal.close();log()}}
+
+
+
 const phases=['Assigned','In progress','Review','Done']
 function taskList(i=-1){
  return data.tasks.map((t,k)=>i>=0&&t.i!==i?'':`<div class="card task">
@@ -966,7 +1171,7 @@ function localDate(t){
 function work(i=-1,preset='',edit=-1,eventRoom=false,ref=-1){
  let old=data.tasks[edit]
  show('Work & deadlines',`<form id="work"><label>Task<input name="task" required maxlength="250" value="${esc(old?.text??preset)}"></label>
- <label>Assign to<select name="agent">${A.map((a,k)=>`<option value="${k}" ${i===k?'selected':''}>${esc(a.name)} · ${esc(a.role)}</option>`).join('')}</select></label>
+ <label>Assign to<select name="agent">${A.map((a,k)=>`<option value="${k}" ${i===k?'selected':''}>${esc(a.name)} · ${esc(roleOf(a))}</option>`).join('')}</select></label>
  <label>Deadline · local time<input name="due" required type="datetime-local" value="${old?localDate(old.due):''}"></label>
  <button class="dark">${old?'Save changes':'Assign work'}</button>${old?'<button type="button" onclick="work()">Cancel</button>':''}
  <small style="margin-top:8px">Reminders appear 15 minutes before the deadline and when due, while the office is open.</small></form><div id="tasks">${taskList()}</div>`)
@@ -1009,5 +1214,5 @@ function tick(){
 }
 api.changed(message=>{if(message==='HIDE'){endCall();return}poll();if(/failed/i.test(message))note(message)})
 save().then(poll)
-tick();setInterval(tick,15000);draw();openRoom(-1)
+setInterval(refreshTeam,1000);tick();setInterval(tick,15000);draw();openRoom(-1)
 </script></html>

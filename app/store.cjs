@@ -25,6 +25,7 @@ function office(root,signal=()=>{}){
  }
  const db=new DatabaseSync(file('Agents/office.sqlite'))
  db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS office(id INTEGER PRIMARY KEY, body TEXT); CREATE TABLE IF NOT EXISTS jobs(n INTEGER PRIMARY KEY,id TEXT UNIQUE, payload TEXT, reply TEXT, exported INTEGER DEFAULT 0, remote TEXT DEFAULT \'pending\');')
+ const events=require("./activity.cjs").activity(db,file)
  const read=()=>JSON.parse(db.prepare('SELECT body FROM office WHERE id=1').get()?.body||'null')
  const jobs=()=>db.prepare('SELECT * FROM jobs ORDER BY n').all().map(j=>({...j,payload:JSON.parse(j.payload),reply:JSON.parse(j.reply)}))
  function memory(i,value,expected){
@@ -83,6 +84,9 @@ function office(root,signal=()=>{}){
   const old=read()
   if(!Array.isArray(state.agents)||state.agents.length<5||state.agents.length>30||state.agents.length<(old?.agents.length||0))throw Error('Invalid seat count')
   for(const [i,a] of state.agents.entries()){
+   if(old?.agents[i]&&['salary','bonus','deduction'].some(k=>old.agents[i][k]!==a[k])){
+    for(const k of ['salary','bonus','deduction'])a[k]=old.agents[i][k]
+   }
    if(i<5)continue
    const prior=old?.agents[i],remote=prior?.application?.remote
    if(!prior&&!a.pending)throw Error('Reserve a desk for Muse review first')
@@ -114,9 +118,9 @@ function office(root,signal=()=>{}){
  }
  function enqueue({i,r,text,type='chat',audio,reference,after}){
   const state=read(),agent=state.agents[i]
-  if(!agent||!Number.isInteger(i)||!Number.isInteger(r)||r<-4||r>=state.agents.length||!text?.trim())throw Error('Invalid job')
+  if(!agent||agent.pending||!Number.isInteger(i)||!Number.isInteger(r)||r<-4||r>=state.agents.length||!text?.trim())throw Error('Invalid job')
   let id=randomUUID(),dir='Community/Tasks/'+id
-  let p={id,agent:agent.name,desk:i,room:r,type,title:text.slice(0,90),instruction:text,input_files:[],created_at:new Date().toISOString(),status:'pending',after:after||null}
+  let p={id,workflow_version:4,agent:agent.name,desk:i,room:r,type,title:text.slice(0,90),instruction:text,input_files:[],created_at:new Date().toISOString(),status:'pending',after:after||null}
   if(audio){
    if(audio.byteLength>1500000)throw Error('Voice note too large')
    mkdir(dir);write(dir+'/note.webm',Buffer.from(audio));p.input_files.push(dir+'/note.webm')
@@ -128,10 +132,11 @@ function office(root,signal=()=>{}){
    if(media.sheet)p.input_files.push(media.sheet)
   }
   let n=db.prepare('INSERT INTO jobs(id,payload) VALUES (?,?)').run(id,JSON.stringify(p)).lastInsertRowid
+  events.log(id,'Zahid','queued',p)
   try{publish({id,payload:p})}catch(e){signal('File failed: '+e.message)}
   return {id,n}
  }
- function accept(resp){
+ function accept(resp,source="File bridge"){
   let row=db.prepare('SELECT * FROM jobs WHERE id=?').get(resp.task_id)
   if(!row||row.reply)return false
   const p=JSON.parse(row.payload)
@@ -145,6 +150,7 @@ function office(root,signal=()=>{}){
    delete resp.voice_base64
   }
   const ok=db.prepare('UPDATE jobs SET reply=? WHERE id=? AND reply IS NULL').run(JSON.stringify(resp),row.id).changes
+  if(ok)events.log(row.id,source,'reply',resp)
   if(ok)signal('Reply · '+p.agent)
   return !!ok
  }
@@ -182,6 +188,6 @@ function office(root,signal=()=>{}){
  reconcile()
  // Windows may coalesce create events before the recursive watcher is ready.
  setTimeout(()=>{if(!closed)reconcile()},900).unref()
- return {file,write,mkdir,read,save,jobs,enqueue,memory,accept,reconcile,applyReview,ackReview,mark:(id,s)=>db.prepare('UPDATE jobs SET remote=? WHERE id=?').run(s,id),close(){closed=true;clearTimeout(timer);watcher.close();db.close()}}
+ return {events,file,write,mkdir,read,save,jobs,enqueue,memory,accept,reconcile,applyReview,ackReview,mark:(id,s)=>db.prepare('UPDATE jobs SET remote=? WHERE id=?').run(s,id),close(){closed=true;clearTimeout(timer);watcher.close();db.close()}}
 }
 module.exports={office,eligible,stages}

@@ -1,5 +1,5 @@
 // Called only in the isolated temporary smoke workspace.
-module.exports=async (store,win,importMedia)=>{
+module.exports=async (store,win,connect)=>{
  const state=store.read(),assert=require('node:assert/strict')
  state.candidate={agent:'Fixture 6',role:'Editor',salary:15,results:{}}
  store.save(state)
@@ -45,8 +45,12 @@ module.exports=async (store,win,importMedia)=>{
   assert.ok(Array.isArray(after.logs[i])&&a.application.remote.frameCount>=3&&a.application.remote.audioSamples>=8000)
  }
  console.log('Synthetic transport + 5 MP4/AAC fixtures, FFmpeg evidence checks, salaries, desks, chat records, playback, live counts, stale save and restart PASS')
+ await require('./live-smoke.cjs')(store,win,connect)
  if(process.env.AO_TEST_CAPTURE==='1'){
   await js(`document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;bottom:12px;left:26%;background:#151618;color:white;z-index:9999;padding:12px;font-weight:bold">SYNTHETIC TEST ONLY · 5 fixture hires · No live Muse evidence</div>');await new Promise(r=>setTimeout(r,1100))`)
+  await js("document.querySelector('.brand').textContent='Local fixture test';document.querySelector('#log').scrollTop=999999;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+  win.webContents.invalidate()
+  await new Promise(r=>setTimeout(r,1400))
   fs.writeFileSync(require('node:path').join(process.cwd(),'fixture-proof.png'),(await win.webContents.capturePage()).toPNG())
  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "animation-office",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Animation Office for Windows",
   "author": "Animation Office",
@@ -23,6 +23,8 @@
     "productName": "Animation Office",
     "files": [
       "app/**/*",
+      "mcp-server/worker.mjs",
+      "mcp-server/schema.sql",
       "package.json"
     ],
     "extraResources": [

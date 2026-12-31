@@ -130,3 +130,36 @@ test('MCP initialize, access boundaries, claim and reply with a local SQLite ada
  assert.equal((await cycle()).changed,0)
  db.close()
 })
+test('Audit survives restart, cannot be edited, wrong pairing stays offline and retry reconnects',async t=>{
+ const {s,root}=setup(t)
+ let allowed=false
+ const bridge=require('../app/sync.cjs').channel({store:s,files:s.file,notify:()=>{},configured:()=>true,post:async path=>{
+  assert.equal(path,'/device/check')
+  if(!allowed)throw Error('HTTP 401')
+  return {authorized:true}
+ }})
+ await bridge.check()
+ assert.equal(bridge.snapshot().linked,false)
+ assert.match(bridge.snapshot().status,/ijazat/)
+ allowed=true
+ await bridge.check()
+ assert.equal(bridge.snapshot().linked,true)
+ const {id}=s.enqueue({i:0,r:0,text:'Fixture'})
+ assert.throws(()=>s.events.pay({id,salary:20,bonus:1,deduction:0,reason:'Fixture'}))
+ s.close()
+ const db=new (require('node:sqlite').DatabaseSync)(path.join(root,'Agents','office.sqlite'))
+ assert.throws(()=>db.exec("UPDATE timeline SET kind='done'"),/Append only/)
+ assert.throws(()=>db.exec('DELETE FROM timeline'),/Append only/)
+ db.close()
+ const n=office(root)
+ assert.equal(n.events.list()[0].task,id)
+ assert.equal(n.events.list()[0].kind,'queued')
+ n.close()
+})
+test('Untrusted file bridge completion cannot be paid as a verified MCP output',t=>{
+ const {s}=setup(t)
+ const {id}=s.enqueue({i:0,r:0,text:'Fixture'})
+ s.accept({task_id:id,agent:'Agent 4',status:'done',message:'Synthetic'})
+ assert.throws(()=>s.events.output(id))
+ assert.throws(()=>s.events.pay({id,salary:1,bonus:1,deduction:0,reason:'Fixture'}))
+})
