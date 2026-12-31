@@ -1,0 +1,38 @@
+name: Build Animation Office
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/office.test.cjs
+      - name: Hidden Electron smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process node_modules/electron/dist/electron.exe -ArgumentList '. --office-smoke --disable-gpu' -WindowStyle Hidden -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Electron smoke test failed' }
+      - run: npm run dist -- --publish never
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $hash = Get-FileHash dist/Animation-Office-Setup.exe -Algorithm SHA256
+          "$($hash.Hash)  Animation-Office-Setup.exe" | Set-Content dist/SHA256.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Animation-Office-Windows-x64-unsigned
+          path: |
+            dist/Animation-Office-Setup.exe
+            dist/SHA256.txt
+          retention-days: 3
+          if-no-files-found: error
