@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src studio: data:; media-src studio: blob:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame Studio · Animation Office</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b1c20;font:14px/1.45 'Segoe UI',Arial,sans-serif;--line:#e7e7e9;--muted:#70747c}button,input,textarea,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;background:none;padding:9px 11px;border-radius:9px;font-weight:550;transition:background .14s}button:hover,.sel{background:#f0f1f3}button:disabled{opacity:.5;cursor:default}.dark,.dark:hover{background:#191a1e;color:white}.dark:hover{background:#36383e}svg{display:block;flex-shrink:0}.row,header{display:flex;align-items:center;gap:10px}.push{margin-left:auto}header{height:72px;padding:0 24px;border-bottom:1px solid var(--line);gap:24px}.brand{font-size:20px;font-weight:750;letter-spacing:-.9px;white-space:nowrap}.logo{background:#18191d;color:white;padding:8px;border-radius:11px}nav{display:flex;gap:5px;margin-left:3vw}nav button{color:#60636c;padding:10px 16px}#clock{font-size:13px;color:#63666e}.owner{border-left:1px solid var(--line);padding-left:20px}.z{width:35px;height:35px;border-radius:50%;background:#212227;color:white;display:grid;place-items:center;font-weight:bold}
+main{display:grid;grid-template-columns:232px minmax(0,1fr) clamp(310px,24vw,390px);height:calc(100dvh - 72px)}aside{padding:22px 15px;overflow:auto;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}aside button{justify-content:flex-start;text-align:left;flex-shrink:0}aside .person{gap:12px;padding:9px 10px}.avatar{position:relative;flex-shrink:0}.dot,.avatar:after{width:8px;height:8px;background:#25b77a;border-radius:100%;display:inline-block}.avatar:after{content:"";position:absolute;bottom:0;right:0;border:2px solid white}small,.muted,time{font-size:12px;color:var(--muted);font-weight:400}small{display:block}.cap{font-size:11px;letter-spacing:1.35px;font-weight:700;color:#81838c;margin:6px 10px 11px}.cap b{background:#f2f2f3;padding:1px 6px;border-radius:6px;color:#555}.heart{color:#ed6267;font-size:16px}.border{border:1px solid #dedfe3;background:white}.hire{margin:12px 6px 20px;justify-content:center}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(#dfe0e3 .85px,transparent 1px) 0 0/18px 18px,#f6f7f9}h2,h3,p{margin:0}h2{font-size:22px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.35px}.top,.bottom{position:absolute;left:24px;right:24px;pointer-events:none;justify-content:space-between}.top{top:24px}.bottom{bottom:22px}.top button,.bottom>*{pointer-events:auto}.top small{margin-top:4px}.float{background:white;box-shadow:0 2px 6px #1111;border:1px solid #0001;border-radius:10px;gap:0;padding:3px}.float button{padding:8px}.float span{font-size:12px;width:43px;text-align:center}.top .dark{padding:12px 16px}#scene{width:100%;height:100%;touch-action:none;cursor:grab}.hot{cursor:pointer}.hot:hover .plate,.hot:focus .plate{stroke:#16181c;stroke-width:2}.hot:focus{outline:none}.bob{animation:breathe 3s ease-in-out infinite alternate}@keyframes breathe{to{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+#chat{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}.tabs{padding:16px 18px 0;border-bottom:1px solid var(--line);gap:20px}.tabs button{border-radius:0;color:#737680;border-bottom:2px solid transparent;padding:8px 4px 15px}.tabs .on{border-color:black;color:black}.chathead{padding:18px;border-bottom:1px solid var(--line)}#log{overflow:auto;padding:18px;flex:1;overflow-wrap:anywhere}.msg{display:flex;gap:10px;margin:0 0 23px;align-items:flex-start;font-size:13px}.msg p{color:#444750;margin-top:4px;white-space:pre-line;line-height:1.55}.msg time{font-size:11px;margin-left:6px}.today{text-align:center;font-size:11px;color:#777;margin-bottom:22px;display:flex;align-items:center;gap:12px}.today:before,.today:after{content:'';height:1px;background:var(--line);flex:1}.compose{margin:0 16px 16px;padding:12px;border-radius:14px;border:1px solid #dcdde1;box-shadow:0 2px 5px #00000006}.compose textarea{width:100%;resize:none;border:0;outline:none;padding:0;font-size:13px}.compose button{padding:8px}.compose .row{gap:0}.card{border:1px solid var(--line);padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}.card small{margin:5px 0}dialog{width:min(520px,95vw);border:none;border-radius:18px;box-shadow:0 20px 80px #0003;padding:24px;color:inherit;max-height:90dvh}dialog::backdrop{background:#10141e55;backdrop-filter:blur(3px)}#body{margin-top:14px}label{display:block;font-weight:600;margin:12px 0;font-size:13px}input,select,dialog textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;background:white;margin-top:5px;font-weight:400}input[type=checkbox]{width:auto}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:10;background:#18191d;color:white;border-radius:10px;padding:12px 18px;max-width:90vw}#toast:empty{display:none}.warn{color:#b04e22}.mobile{display:none}.pill{background:#ebf7ef;color:#20734b;border-radius:20px;padding:4px 10px;font-size:12px}
+@media(max-width:1100px){main{grid-template-columns:195px 1fr 289px}aside{padding:18px 6px}header{gap:12px;padding:0 14px}nav{margin:0}nav button{padding:9px}#clock{display:none}.top,.bottom{left:12px;right:12px}}
+@media(max-width:930px){main{grid-template-columns:1fr 305px}aside{display:none}aside.open{display:flex;position:absolute;left:0;top:72px;bottom:0;width:230px;background:white;z-index:4}.mobile{display:flex}.owner{display:none}}
+@media(max-width:720px){header{height:100px;flex-wrap:wrap;gap:0;padding-top:6px}.brand{font-size:18px}nav{order:4;width:100%;justify-content:space-around}nav button{font-size:12px;padding:8px}main{display:block;height:auto}aside.open{top:100px;position:fixed}#stage{height:max(430px,61dvh)}#chat{height:620px;border-top:1px solid var(--line)}.top{top:12px}.bottom{bottom:12px}.top h2{font-size:18px}.top .dark{padding:10px}.bottom button{font-size:12px}.float button{padding:5px}}
+/* Studio controls */
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.12px}
+header{padding:0 22px;gap:18px;height:70px}
+nav button{font-size:14px}
+.brand{font-weight:760;letter-spacing:-.85px}
+main{height:calc(100dvh - 70px);grid-template-columns:clamp(212px,16vw,270px) 1fr clamp(308px,24vw,410px)}
+aside{padding:21px 14px 16px}.person span{overflow-wrap:anywhere}
+.sel{background:#eff0f3}
+.cap{margin:4px 11px 9px;color:#747986;letter-spacing:1.6px}
+.sidefoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:10px}
+.sidefoot small{font-size:11px}
+.heart{color:#ee626b;margin-right:3px}
+#stage{background:radial-gradient(#c9ced8aa .86px,transparent 1px) center/18px 18px,radial-gradient(ellipse at 52% 40%,#ffffff,#f2f4f8);min-width:0}
+#scene{position:absolute;inset:69px 0 64px;width:100%;height:calc(100% - 133px)}
+#place{font-size:24px;letter-spacing:-1px}
+.top{top:22px}.top small{display:flex;align-items:center;gap:7px}
+.top .dark{box-shadow:0 2px 4px #1014201a}
+.float{border:1px solid #dcdfe7;box-shadow:0 2px 6px #20253908}
+.bottom,.top{gap:8px}.bottom button{min-height:36px}
+#zoom span{font-variant-numeric:tabular-nums}
+#expand{padding:9px;margin-right:auto}
+#destination{display:flex;gap:8px}
+#destination button{padding:11px 14px;box-shadow:0 2px 5px #0001}
+#level{position:absolute;top:81px;left:23px;background:white;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;box-shadow:0 2px 4px #0001}
+#level button{font-size:20px;line-height:18px;padding:7px 10px}
+.focus #stage{position:fixed;inset:0;z-index:5;height:100dvh}
+.focus{overflow:hidden}
+.focus #scene{inset:40px 0;height:calc(100% - 80px)}
+#chat{overflow:hidden}
+.msg{font-size:14px;gap:11px}.msg p{color:#444851;font-size:13.5px}.msg>div:last-child{min-width:0}
+.msg time{white-space:nowrap}
+.msg .z{flex:none}
+.compose{padding:11px 12px}.compose:focus-within{border-color:#8b909c}
+.compose textarea{padding:2px;font-size:14px}
+.tabs{padding-top:14px}.tabs button{padding-bottom:14px}
+.chathead{padding:16px 18px}.chathead>svg{width:22px;height:22px}
+#log{scrollbar-width:thin}
+button:focus-visible{outline:2px solid #437ad4;outline-offset:2px}
+button{touch-action:manipulation}
+#toast{width:max-content}
+@media(max-width:1150px){
+ main{grid-template-columns:196px minmax(0,1fr) 290px}
+ aside{padding:16px 7px}header{padding:0 14px}
+ .top,.bottom{left:14px;right:14px}
+ #destination button{padding:10px}#expand{padding:8px}
+ #place{font-size:21px}.msg{font-size:13px}.msg p{font-size:13px}
+}
+@media(max-width:930px){
+ main{grid-template-columns:minmax(0,1fr) 300px}
+ aside.open{top:70px;box-shadow:12px 0 34px #0002}
+ header{gap:12px}
+}
+@media(max-width:720px){
+ header{height:100px;gap:0;padding:6px 14px 0}
+ #bell{margin-left:auto}
+ nav button{font-size:13px}
+ main{height:auto}
+ #stage{height:clamp(388px,56dvh,560px)}
+ aside.open{top:100px}
+ #place{font-size:19px}.top small{font-size:11px;gap:4px}
+ .top,.bottom{left:10px;right:10px;gap:5px}
+ .top{top:12px}.bottom{bottom:10px}
+ .bottom button{min-height:32px}
+ #destination{gap:5px}#destination button{padding:10px 8px;gap:5px}
+ .float span{width:36px}
+ #scene{inset:56px 0 50px;height:calc(100% - 106px)}
+ #level{top:59px;left:10px}
+ #chat{height:80dvh;min-height:480px}
+ #group{padding:10px 12px;font-size:13px}
+}
+@media(max-width:390px){#destination svg{display:none}.float button{padding:4px}#expand{padding:6px}nav button{padding:7px 3px}.top small{font-size:10px}}
+/* Poses and interaction */
+#scene .picked .plate,#scene .talking .plate{fill:#20222c;stroke:#20222c}
+#scene .picked text,#scene .talking text{fill:white}
+#tags .picked path{stroke:white}
+#tags,.station,.lounge,.conference{transition:opacity .3s}
+#scene.moving #tags,#scene:not([data-place="work"]) #tags{opacity:0;pointer-events:none}
+#scene:not([data-place="work"]):not(.moving) .station{opacity:1}
+#scene[data-place="meet"]:not(.moving) .lounge,#scene[data-place="tea"]:not(.moving) .conference{opacity:1}
+#scene .figure:focus-visible .face,#scene .figure:hover .face{filter:drop-shadow(0 0 3px white)}
+#scene .personArt.reverse{transform:scaleX(-1)}
+.snow,.walkArms,.cup,.mouth{display:none}
+#scene[data-place="tea"] .snow{display:inline;animation:drift 4s linear infinite}
+#scene .eyes{transform-origin:0 5px;animation:blink 5.4s linear infinite}
+.face{animation:nod 4.4s ease-in-out var(--lag) infinite;transform-origin:0 -65px}
+.steam{animation:steam 2.3s ease-out infinite}
+.cursor{animation:cursor 4s ease-in-out infinite}
+.work .leftArm,.work .rightArm{animation:type .5s ease-in-out var(--lag) infinite alternate}
+.work .leftArm{animation-direction:alternate-reverse}
+.walking .torso{transform:translateY(-4px);animation:stepUp .28s ease-in-out infinite alternate}
+.walking .arms,.walking .seated,.personArt:not(.walking) .legs,.tea .arms{display:none}
+.tea .walkArms{display:inline}.tea .walkArms .leftArm{display:none}.tea .walkArms .rightArm{transform-origin:16px -56px;transform:rotate(51deg)}
+.walking .walkArms,.tea .cup,.talking .mouth{display:inline}
+.walking .leftLeg,.walking .rightLeg,.walking .walkArms g{transform-origin:0 -32px;animation:walk .28s ease-in-out infinite alternate}
+.walking .walkArms g{transform-origin:0 -54px}
+.walking .rightLeg,.walking .walkArms .leftArm{animation-direction:alternate-reverse}
+.tea .cup{transform-origin:0 -49px;animation:sip 5s var(--lag) infinite ease-in-out}
+.talking .mouth{transform-origin:0 14px;animation:talk .21s infinite alternate}
+.talking .face,.meet .face{animation:nod 2.3s ease-in-out var(--lag) infinite}
+.talking .personArt{filter:drop-shadow(0 0 4px white)}
+@keyframes talk{to{transform:scaleY(.27)}}
+@keyframes blink{0%,42%,46%,86%,90%,100%{transform:scaleY(1)}44%,88%{transform:scaleY(.08)}}
+@keyframes nod{0%,70%,100%{transform:rotate(0)}32%{transform:translateY(-2px) rotate(-5deg)}}
+@keyframes steam{from{opacity:0;transform:translateY(4px)}45%{opacity:.96}to{opacity:0;transform:translate(3px,-12px)}}
+@keyframes type{to{transform:translate(2px,-3px)}}
+@keyframes sip{0%,33%,78%,100%{transform:translate(0)}48%,61%{transform:translate(16px,-10px) rotate(-4deg)}}
+@keyframes walk{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes stepUp{to{transform:translateY(-9px)}}
+@keyframes cursor{0%,100%{transform:translate(0)}28%,43%{transform:translate(22px,-9px)}65%{transform:translate(35px,4px)}}
+@keyframes drift{0%{opacity:0;transform:translate(0)}25%,80%{opacity:1}100%{opacity:0;transform:translate(8px,30px)}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
+
+#stage #scene{inset:0;height:100%}
+.floorHeading{margin:13px 10px 3px;letter-spacing:1.2px;font-size:10px}
+aside{scrollbar-width:thin}
+#zoom button{padding:7px}
+@media(max-width:410px){#zoom button{padding:4px}}
+.liveCall{margin:10px 12px 0;border-radius:14px;background:#202128;color:white;padding:12px}
+.liveCall .row{gap:7px}
+.liveCall strong{font-size:13px}.liveCall time{color:#d4dae3}
+.liveCall button{font-size:12px;background:#ffffff1f;padding:6px 9px;border-radius:7px}
+.liveCall button:hover{background:#ffffff3f}
+.liveCall .hangup{background:#c93645}
+.liveCall .hangup svg{transform:rotate(136deg);width:14px}
+#status{font-size:12px;color:#e0e0e6;margin:9px 0;overflow:auto;max-height:54px;overflow-wrap:anywhere}
+.person.speaking .avatar{box-shadow:0 0 0 3px #35c787;border-radius:50%}
+#speaking:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#202128;color:white;padding:5px 15px 5px 5px;border-radius:40px;box-shadow:0 4px 15px #0002}
+.wave{display:flex;align-items:center;gap:3px}
+.wave i{width:3px;height:15px;border-radius:10px;background:#4ee8aa;animation:wave .48s ease-in-out infinite alternate}
+.wave i:nth-child(2){animation-delay:-.3s}.wave i:nth-child(3){animation-delay:-.6s}
+@keyframes wave{to{transform:scaleY(.38)}}
+#stage:not([data-place="work"]) .top>div,#stage:has(#percent.zoomed) .top>div{background:#fffefef2;border-radius:14px;padding:9px 15px;box-shadow:0 3px 20px #0001}
+#stage:not([data-place="work"]) #level{top:106px}
+@media(max-width:720px){#stage:not([data-place="work"]) .top>div{padding:6px 9px}#stage:not([data-place="work"]) #level{top:73px}.liveCall{margin-top:6px}}
+@media(max-height:660px) and (min-width:721px){.chathead{padding:8px 12px}.tabs{padding-top:0}.compose textarea{height:28px}.compose{margin:0 10px 10px}.liveCall{margin-top:4px}}
+.task .row{gap:6px;flex-wrap:wrap}.task .row button{padding:7px;font-size:12px}
+.task select{max-width:124px;margin:0;font-size:12px;padding:7px}
+.task .row{margin-top:10px}
+.scope{font-size:12px;margin:6px 0;font-weight:400}
+#preview video,#preview img{max-height:48vh;object-fit:contain}
+#log .card button{font-size:12px}
+#level[hidden]{display:none}
+@media(max-width:370px){#stage .top{gap:0}#stage #group{font-size:12px;padding:8px}#stage .top small{flex-wrap:wrap}}
+[hidden]{display:none!important}
+#micMeter{height:6px;background:#505461;border-radius:5px;overflow:hidden;margin:12px 0}
+#micMeter i{display:block;background:#60e3aa;height:100%;width:0;transition:width 75ms}
+.liveCall small{color:#c0c4d2;margin-top:7px;font-size:11px}
+.liveCall button[aria-pressed=true],#speak{color:#141721;background:#75ebbb}
+#status{max-height:74px}
+#aiBar{display:flex;align-items:center;gap:8px;margin:10px 16px 0}
+#aiBar button{font-size:12px;flex-shrink:0;padding:7px 10px}
+#aiBar small{font-size:11px}
+#aiBar button.loaded{color:#186044;border:0;background:#eaf8ef}
+.chathead button{font-size:12px;white-space:nowrap}
+#log:has(>small:only-child){display:grid;place-items:center}
+#chat>*:not(#log){flex-shrink:0}
+#log{min-height:54px}
+#chat{overflow-y:auto}
+#chat:has(.liveCall) .chathead{display:none}
+.liveCall .row{flex-wrap:wrap}
+aside .avatar:after{display:none}
+.avatar:after{display:none}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:720px){#chat{min-height:530px}#group{font-size:13px}}
+#aiBar button:disabled{opacity:.8}#aiStatus{overflow-wrap:anywhere}#startAI{white-space:nowrap}
+.history{margin-top:10px;padding:10px 0 0;border-top:1px solid var(--line);font-size:12px}
+.history div{padding:7px 0}.history summary{color:#565c67}
+#disk{max-width:160px}#modal:has(#reviewForm){width:680px}#modal img{object-fit:contain}.card p{white-space:pre-wrap}#modal form button{margin-top:10px}#clip{background:#16181d}#toast{z-index:10}#modal{scrollbar-width:thin}
+</style>
+<header><button class="mobile" onclick="document.querySelector('aside').classList.toggle('open')" aria-label="Team">☰</button><div class="brand row"><svg class="logo" width="37" height="37" viewBox="0 0 24 24" fill="white"><path d="M1 7 12 1l11 6-11 6zM1 11l11 6 11-6v4l-11 6-11-6z"/></svg>Animation Office</div><nav id="nav"></nav><small id="disk">Pending</small><span id="clock" class="push"></span><button id="bell" onclick="work()" title="Deadline alerts"></button><div class="row owner"><span class="z">Z</span><b>Zahid<small>Studio owner</small></b></div></header>
+<main><aside></aside><section id="stage"><svg id="scene" xmlns="http://www.w3.org/2000/svg"></svg><div class="row top"><div><h2 id="place">Studio floor</h2><small id="online"></small></div><button class="dark" onclick="callRoom(room)" id="group"></button></div><div id="level" hidden></div><div id="speaking" hidden></div><div class="row bottom"><div class="float row" id="zoom"></div><button class="float" id="expand" onclick="focusStage()" title="Focus view"></button><div id="destination"></div></div></section><section id="chat"></section></main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button class="push" onclick="modal.close()" aria-label="Close">✕</button></div><div id="body"></div></dialog><div role="status" id="toast"></div>
+<script type="application/json" id="officeRecords">{}</script>
+<script>
+const $=s=>document.querySelector(s),modal=$('#modal'),body=$('#body'),scene=$('#scene'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const icons={expand:'M3 10V3h7 M14 3h7v7 M3 14v7h7 M14 21h7v-7',shrink:'M3 10h7V3M14 3v7h7M3 14h7v7M14 21v-7h7',office:'M3 8l9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',work:'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 13l3 3 5-6',folder:'M2 5h8l2 3h10v12H2z',pay:'M21 8H4a2 2 0 0 1 0-4h14v4 M2 6v14h19V8 M21 12h-6v4h6',bell:'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4z M10 21h4',plus:'M5 12h14 M12 5v14',minus:'M5 12h14',fit:'M21 10a9 9 0 1 0-2 8M21 4v6h-6',phone:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q-1 3-7 1Q3 17 2 6z',team:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2q0-5 8-5t8 5v2 M18 5q5 3 0 6 M20 15q3 1 3 5',chat:'M21 11a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4z',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5 M12 7v.5',coffee:'M3 9h14v5q0 6-6 6H9q-6 0-6-6z M17 10h2a3 3 0 0 1 0 6h-2 M6 3v2 M10 3v2 M14 3v2',mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4',send:'M3 11L21 3l-7 18-3-8z M11 13L21 3',gear:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',hash:'M5 9h15 M4 15h15 M10 4L7 20 M17 4l-3 16'}
+const ic=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+const api=window.officeAPI,boot=api.init(),run=api.run
+let officeState=boot.state,board={jobs:[],updates:{},status:'NOT TESTED'},preview,root=true,busy=false,job=null,models={voice:true},saves=Promise.resolve(),syncToken=0
+function save(){
+ const token=++syncToken,state=structuredClone(data)
+ $('#disk').textContent='Pending'
+ saves=saves.then(()=>run('save',state)).then(s=>{
+  if(token===syncToken)$('#disk').textContent=s
+  return true
+ }).catch(e=>{$('#disk').textContent='Save failed';note(e.message);return false})
+ return saves
+}
+function updateAI(){
+ let el=$('#aiStatus')
+ if(el)el.textContent=board.jobs.filter(x=>!x.reply).length+' pending · '+board.status
+}
+function status(j){
+ let update=board.updates[j.id]?.filter(x=>x.op==='set_cabin_status').at(-1)
+ return j.reply?.status||update?.value||(j.remote==='claimed'?'claimed':'pending')
+}
+async function poll(){
+ let snapshot=await run('poll')
+ board=snapshot
+ for(let j of board.jobs){
+  if(!j.reply)continue
+  let {room:r,desk:i}=j.payload,history=data.logs[r]??=[]
+  if(history.some(m=>m.task===j.id))continue
+  history.push({task:j.id,i,text:j.reply.message,t:Date.now(),source:'Muse',audio:j.audio,failed:j.reply.status==='failed'})
+  let session=data.calls.find(h=>h.ids?.includes(j.id))
+  if(session&&j.reply.status==='done'){session.replies++;session.outcome='Reply received'}
+  save();if(room===r)log()
+ }
+ updateAI();refreshTeam()
+}
+function sendChat(e){
+ e.preventDefault();let input=$('#message'),s=input.value.trim()
+ if(!s||busy)return
+ input.value='';drafts[room]=''
+ talk(room,s,call?.r===room?call:null)
+}
+async function talk(r,text,c=null,audio=null){
+ busy=true
+ try{
+  add(r,-1,text,'user')
+  if(!await saves)throw Error('Message not queued. Check storage.')
+  let after=null
+  for(let i of respondents(r,text,c)){
+   let result=await run('send',{i,r,text,type:audio?'voice_note':'chat',audio,after})
+   after=result.id
+   if(c)(c.history.ids??=[]).push(after)
+  }
+  if(c){c.busy=false;c.auto=false;setCall(c,'Queued · Check chat for replies');save()}
+  await poll()
+ }catch(e){note(e.message);if(c){c.busy=false;setCall(c,'Queue failed')}}
+ finally{busy=false}
+}
+async function showQueue(){
+ await poll()
+ show('Task queue',`<div class="row"><button class="dark" onclick="run('retry').then(showQueue)">Sync now</button><button class="border" onclick="settings()">Connection</button></div>
+ <small>${esc(board.status)} · Muse checks require a separate schedule.</small>
+ ${board.jobs.slice().reverse().map(j=>`<div class="card"><b>#${j.n} · ${esc(j.payload.agent)} · ${esc(status(j))}</b><p>${esc(j.payload.title)}</p>
+ <small>File ${j.exported?'saved':'failed'} · Remote ${esc(j.remote)}</small>
+ ${(board.updates[j.id]||[]).map(u=>'<p>'+esc(u.op)+' · '+esc(u.value)+'</p>').join('')}
+ ${j.reply?esc(j.reply.message):''}</div>`).join('')||'<p>No tasks yet</p>'}`)
+}
+function settings(){
+ show('Connection',`<small id="diskStatus">${esc($('#disk').textContent)} · F:&#92;Animation Office</small><form id="connect">
+ <label>Worker origin<input type="url" name="url" placeholder="https://office.example.org" required></label>
+ <label>Device key<input type="password" autocomplete="off" name="key" required></label>
+ <button class="dark">Enable sync</button></form>
+ <button onclick="run('connect',null).then(showQueue)">Disconnect</button><button class="border" onclick="showQueue()">Task queue</button>
+ <small>Local file bridge is always enabled. Keep the Muse key on its secure connector page.</small>`)
+ $('#connect').onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));e.target.reset();await run('connect',values);await showQueue()}
+}
+async function profile(i){
+ let a=A[i],m=await run('getMemory',i)
+ show(a.name,`<form id="profileForm">
+ <div class="row"><label>Rank<input name="rank" maxlength="40" value="${esc(a.rank||'Member')}"></label>
+ <label>Hearts<input name="hearts" type="number" min="0" value="${a.hearts??1}"></label>
+ <label>Bonus · Gems<input name="bonus" type="number" min="0" value="${a.bonus??0}"></label></div>
+ <label>Weaknesses<textarea name="weak">${esc(a.weak)}</textarea></label>
+ <label>Memory · ${esc(m.rel)}<textarea name="memory" rows="6">${esc(m.text)}</textarea></label>
+ <details><summary>Test history</summary>${Object.entries(a.application?.results||{}).map(([k,v])=>'<p>'+esc(k)+' · '+esc(v.note)+'</p>').join('')||'No tests recorded'}</details>
+ <button class="dark">Save profile</button></form>`)
+ $('#profileForm').onsubmit=async e=>{
+  e.preventDefault();let f=Object.fromEntries(new FormData(e.target))
+  await run('memory',{i,text:f.memory,expected:m.text})
+  delete f.memory;Object.assign(a,f)
+  if(await save()){modal.close();log()}
+ }
+}
+function hire(){
+ if(A.length>=30)return note('All seats occupied')
+ let c=data.candidate??={results:{}}
+ show('Hire agent',`<form id="candidate">
+ <small>Seat ${A.length+1} / 30 · Floor ${floorIndex(A.length)+1}</small>
+ <div class="row"><label>Name<input required name="agent" maxlength="14" value="${esc(c.agent)}"></label>
+ <label>Role<input name="role" maxlength="35" required value="${esc(c.role)}"></label></div>
+ <label>CV<textarea name="cv">${esc(c.cv)}</textarea></label>
+ <div class="row"><label>Salary · Gems<input name="salary" type="number" min="0" required value="${esc(c.salary)}"></label><label>Training minutes<input type="number" min="0" name="minutes" value="${esc(c.minutes)}"></label></div>
+ <label>Video assessment<select name="review"><option value="">Select a completed review</option>${data.references.filter(x=>x.review?.pass).map(x=>'<option value="'+x.id+'" '+(c.review?.ref===x.id?'selected':'')+'>'+esc(x.caption)+'</option>').join('')}</select></label>
+ ${boot.stages.map((s,k)=>`<label>${s}<div class="row"><input name="n${k}" placeholder="Evidence or reason" value="${esc(c.results[s]?.note)}"><select style="width:110px" name="p${k}"><option>Pending</option><option ${c.results[s]?.pass?'selected':''}>Pass</option><option ${c.results[s]?.pass===false?'selected':''}>Fail</option></select></div></label>`).join('')}
+ <button class="border" type="button" id="draft">Save draft</button> <button class="dark">Approve hire</button></form>`)
+ const capture=()=>{
+  const f=Object.fromEntries(new FormData($('#candidate')))
+  Object.assign(c,{agent:f.agent.trim(),role:f.role.trim(),salary:f.salary,minutes:+f.minutes,cv:f.cv,review:data.references.find(x=>x.id===f.review)?.review})
+  boot.stages.forEach((s,k)=>{c.results[s]={note:f['n'+k],pass:f['p'+k]==='Pending'?null:f['p'+k]==='Pass'}})
+ }
+ $('#draft').onclick=async()=>{capture();if(await save())modal.close()}
+ $('#candidate').onsubmit=async e=>{
+  e.preventDefault();capture()
+  if(!c.agent||!c.role||A.some(a=>a.name.toLowerCase()===c.agent.toLowerCase()))return note('Enter a unique name and role')
+  if(!await run('hire',c))return note('Complete every test and pass a video review first.')
+  if(A.length>=30||!data.candidate)return
+  floor=floorIndex(A.length)
+  A.push({name:c.agent,role:c.role,salary:+c.salary,needs:'—',desk:{floor:floor+1,number:A.length%5+1},application:c,weak:c.review.weak})
+  data.logs[A.length-1]=[];delete data.candidate
+  if(!await save()){A.pop();data.candidate=c;return}
+  place='work';draw();camera(null);modal.close();visit(A.length-1)
+ }
+}
+function library(){
+ show('Reference library',`<form id="importForm"><label>Caption<input name="caption" maxlength="180" required></label>
+ <label>Optional HTTPS bookmark<input name="link" type="url" placeholder="Leave blank to pick a video or image"></label>
+ <button class="dark">Import reference</button></form>
+ ${data.references.map((x,i)=>`<button class="card row" onclick="review(${i})">${x.thumb?'<img width="108" src="studio://office/'+x.thumb+'">':''}${esc(x.caption)}</button>`).join('')}`)
+ $('#importForm').onsubmit=async e=>{
+  e.preventDefault();let f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Importing…'
+  try{let x=await run('media',Object.fromEntries(new FormData(f)))
+   if(x){data.references.unshift(x);if(await save())review(0)}
+  }finally{b.disabled=false;b.textContent='Import reference'}
+ }
+}
+function review(i){
+ let x=data.references[i],v=x.review||{}
+ show(x.caption,`<small>${esc(x.link||x.size||'')} · ${esc(x.dir)}</small>
+ ${x.clip?`<${x.image?'img':'video controls'} id="clip" style="width:100%;max-height:260px" src="studio://office/${x.clip}">${x.image?'':'</video>'}
+ <details id="sheet"><summary>Contact sheet</summary><img style="width:100%" src="studio://office/${x.sheet}"></details>`:''}
+ <form id="reviewForm">
+ <label>Script<textarea name="script">${esc(v.script)}</textarea></label>
+ <label>Weaknesses<textarea name="weak" required>${esc(v.weak)}</textarea></label>
+ <label>Rating / 10<input type="number" min="0" max="10" step=".1" name="rating" required value="${esc(v.rating)}"></label>
+ <label><input type="checkbox" name="frames" required> I inspected the frames</label>
+ <label><input type="checkbox" name="audio" required> I listened to the audio</label>
+ <select name="pass"><option>Fail</option><option>Pass</option></select>
+ <button class="dark">Save assessment</button></form>
+ <button class="border" onclick="work(room,'Review · '+data.references[${i}].caption,-1,false,${i})">Assign review</button>`)
+ let watched=false,frames=false
+ if(x.clip){
+  $('#sheet').ontoggle=e=>{if(e.target.open&&e.target.querySelector('img').naturalWidth)frames=true}
+  $('#clip').ontimeupdate=e=>{if(!e.target.paused&&!e.target.muted&&e.target.volume>0&&e.target.currentTime>0)watched=true}
+ }
+ $('#reviewForm').onsubmit=async e=>{
+  e.preventDefault()
+  if(!watched||!frames||!x.audio)return note('Open the contact sheet and play a video with sound first.')
+  let f=Object.fromEntries(new FormData(e.target))
+  x.review={...f,ref:x.id,rating:+f.rating,frames:true,audio:true,pass:f.pass==='Pass'}
+  if(await save())library()
+ }
+}
+window.addEventListener('unhandledrejection',e=>note(e.reason?.message||'Request failed'))
+
+const key='frame-studio-office-v1',now=()=>Date.now(),names=['Team chat','Meeting room','Tea lounge','Mashwara'],rooms=['hash','team','coffee','chat'],folders=['Reference','Editing','Banayi Videos','Agents']
+let agents=[['Agent 4','Color artist','Color calibration, Rive, Spine, texture library, fonts'],['Agent 5','Art director','Style guide, storyboard, deadline alerts'],['Agent 3','Animatic editor','Voiceover lock, time map, animatic'],['Agent 1','Character artist','Character sheet, lip sync chart, pen tablet'],['Arslan','Voice artist','Voice profile, timing sheet, visemes']].map(([name,role,needs])=>({name,role,needs,salary:null}))
+let data={agents,tasks:[],logs:{},lang:'ur-PK',version:2},room=-1,inspect=false,timer,zoom=1,dx=0,dy=0
+if(officeState)data=officeState
+data.references??=[]
+data.calls??=[]
+data.agents.forEach((a,i)=>{data.logs[i]??=[];a.desk={floor:1+Math.floor(i/5),number:1+i%5}})
+for(let h of data.calls)if(h.outcome==='Open')h.outcome='Interrupted'
+const A=data.agents,roomName=r=>r<0?names[-r-1]:A[r].name,fmt=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),money=n=>n==null?'Unset':'Gems '+Number(n).toLocaleString('en-US')
+function note(s){let el=$('#toast');(modal.open?modal:document.body).append(el);el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',4200)}
+function show(t,s){$('#title').textContent=t;body.innerHTML=s;if(!modal.open)modal.showModal()}
+// The room uses world coordinates. Each point is projected once onto the floor.
+const colors=['#ed9040','#9973e7','#499cea','#31ac92','#ef6265','#cb9e29']
+const swatch=i=>colors[i%colors.length]
+const poly=(points,c)=>`<polygon points="${points}" fill="${c}"/>`
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`
+const path=(d,c,stroke='none',width=1)=>`<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
+const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`
+const g=(x,y,s)=>`<g transform="translate(${x} ${y})">${s}</g>`,P=(x,y,z=0)=>[x-y,(x+y)/2-z],at=(x,y,s,z=0)=>g(...P(x,y,z),s)
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const grad=(id,a,b,x=0)=>`<linearGradient id="${id}" x2="${x}" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+const hair=['#3e2c25','#261f2d','#392923','#251f29','#402923','#342733'], skin=['#f8b981','#ffc59a','#da925f','#ffbe8c','#eea779','#ffd0a9']
+function head(i){
+ let n=i%6,h=hair[n],c=skin[n],long=n===1||n===3
+ let styles=['M-23 7Q-27-7-23-13L-27-16L-19-18Q-14-28-7-25L-4-30Q6-25 11-26Q26-22 22 6L17 9L12-9Q5-4-6-7L-14-4L-17 7Z',
+ 'M-24 12Q-30-24-4-26Q26-30 24 10Q10 6 4-13Q-4-2-20-2Z',
+ 'M-21 10L-23-11L-18-15L-19-21Q-8-18-2-28L1-24Q22-26 23-9L21 8L15 7L12-9Q-3-5-15-10L-16 7Z',
+ 'M-23 11Q-29-24-5-24Q24-26 23 9L18 9L11-10Q-3 0-19-1Z',
+ 'M-22 9Q-29-22-10-23L-1-28L0-24Q25-29 22 5L17 10L11-9Q-7-2-17-7L-17 9Z',
+ 'M-20 8Q-28-24-5-24Q26-28 21 6L15 7L11-6L-4-4L-12-11L-18 8Z']
+ let s=long?rect(-25,-22,50,53,h,19):''
+ if(n===3)s+=oval(12,-24,13,12,h)+path('M4-21Q13-26 19-18','none',swatch(i),3)
+ s+=oval(19,6,6,7,c)+oval(-19,6,6,7,c)+rect(-21,-20,42,44,c,18)+path('M-20 6Q-16 21 0 21Q19 20 21 1V9Q18 25-1 24Q-18 23-20 10','#9d41292a')
+ s+=path(styles[n],h)+path('M-16-15Q-10-21-2-19M3-20Q10-21 15-16','none','#ffffff16',3)
+ if(n===4)s+=path('M-23 6V-3a23 23 0 0 1 46 0v8','none','#151723',6)+rect(-26,-2,8,16,'#39394a',4)+rect(17,-3,12,19,'#20202d',6)+rect(22,0,6,12,'#636272',3)
+ s+=`<g class="eyes" style="animation-delay:-${(i*1.73)%5}s">${[-11,5].map(x=>oval(x,5,2.4,3.7,'#211b23')+oval(x-.7,3.6,.8,.9,'white')).join('')}</g>`
+ s+=oval(-15,11,4,2,'#ea605c55')+oval(11,11,4,2,'#ea605c55')+path('M-6 14q4 3 8-.6','none','#843f33',1.7)+oval(-3,15,4,3,'#7a342f').replace('<ellipse','<ellipse class="mouth"')
+ if(n===0||n===3)s+=path('M-20 1Q-14-1-4 1v6q-2 9-13 4q-3-1-3-10M0 1Q7-1 16 1v6Q12 15 3 11Q0 9 0 1M-4 4h4M16 3l5-2','#ffffff12','#252332',2.5)
+ return s
+}
+function avatar(i){return i<0?'<span class="z">Z</span>':`<div class="avatar"><svg width="38" height="38" style="border-radius:50%;background:${swatch(i)}32" viewBox="-35 -33 70 70"><circle cy="44" r="29" fill="${swatch(i)}"/>${head(i)}</svg></div>`}
+function box(x,y,z,w,d,h,c='#fff',l='#bfc3ca',r='#e1e4e9'){
+ let a=P(x,y,z+h),b=P(x+w,y,z+h),f=P(x+w,y+d,z+h),e=P(x,y+d,z+h),u=P(x+w,y,z),v=P(x+w,y+d,z),k=P(x,y+d,z)
+ return poly([e,f,v,k].join(' '),l)+poly([b,f,v,u].join(' '),r)+poly([a,b,f,e].join(' '),c)
+}
+const black=(x,y,z,w,d,h)=>box(x,y,z,w,d,h,'#444757','#202333','#303341')
+const shadow=(x,y,w,h)=>at(x,y,oval(0,0,w,h,'url(#shade)'))
+const plane=(x,y,z,dir,s)=>`<g transform="translate(${P(x,y,z)}) matrix(1 ${dir*.5} 0 1 0 0)">${s}</g>`
+function plant(x,y,s=1,z=0){
+ return at(x,y,`<g transform="scale(${s})">${oval(0,0,34,14,'url(#shade)')}<path fill="url(#pot)" d="M-18-26h36l-4 26q-14 10-28 0z"/>${oval(0,-26,18,8,'#fff')}${oval(0,-26,15,6,'#694537')}${[-70,-38,-12,25,54,77,-48,32].map((a,i)=>`<g transform="translate(0 -26) rotate(${a}) scale(${i>=6?.52:1})">${path('M0 0Q-21-31 0 '+(-42-i%3*13)+'Q20-24 0 0',['#438266','#579f6e','#30694e','#75b578'][i%4])}${path('M0 0L-1 -37','none','#cbfcbc60',1.6)}</g>`).join('')}</g>`,z)
+}
+function mug(x,y,z,c='#fff',hot=false){
+ return at(x,y,oval(0,0,12,5,'#0002')+path('M6-11Q17-11 12-4L7-3','none',c,3)+rect(-8,-13,16,15,c,4)+path('M-8-12V-1Q-4 3 1 2V-10','#0002')+oval(0,-12,8,3.5,c)+oval(0,-12,6.4,2.4,'#814524')+(hot?'<g class="steam">'+path('M-3-19q-5-4 0-10t-1-10M4-16q-6-5 0-11','none','#fff',2.7)+'</g>':''),z)
+}
+function worker(i){
+ let c=swatch(i),s=skin[i%6]
+ return `<g class="personArt" style="--lag:-${(i%5)*.37}s">
+ <g class="seated">${[-1,1].map(k=>`<g transform="translate(${k*10} 0)">${path('M0-33L-14-29L-17-8','none','#343748',14)}${rect(-33,-14,22,11,'#242634',5)}${rect(-34,-7,24,4,'#f6f6fc',2)}</g>`).join('')}</g>
+ <g class="legs">${[-1,1].map(k=>`<g class="${k<0?'leftLeg':'rightLeg'}">${path('M'+k*10+' -34l-3 29','none','#313345',14)}${rect(k*10-16,-10,20,12,'#242634',5)}${rect(k*10-17,-2,22,4,'#f6f6fc',2)}</g>`).join('')}</g>
+ <g class="torso">
+ ${rect(-21,-70,42,46,c,15)}${path('M-20-57Q-5-33 20-48V-29Q-1-22-20-29Z','#00000013')}
+ ${path('M-19-61Q-27-79 0-74Q25-78 21-59L-2-51Z',c)}${path('M-13-59L-5-54L6-59M-8-52v9M-1-52v6','none','#fffc',1.6)}
+ <g class="arms">${[-1,1].map(k=>`<g class="${k<0?'leftArm':'rightArm'}">${path(k<0?'M-14-56L-20-37L-35-44':'M14-56L12-33L-12-44','none','#0001',16)}${path(k<0?'M-14-56L-20-37L-35-44':'M14-56L12-33L-12-44','none',c,13)}${oval(k<0?-35:-12,-45,7,6,s)}</g>`).join('')}</g>
+ <g class="walkArms">${[-1,1].map(k=>`<g class="${k<0?'leftArm':'rightArm'}">${path('M'+k*16+' -56l'+k*6+' 25','none',c,13)}${oval(k*22,-28,6,6,s)}</g>`).join('')}</g>
+ <g class="face">${g(-2,-82,head(i))}</g>
+ <g class="cup">${mug(-24,0,40,'#fff9e7',true)}${path('M-10-48L-28-40L-28-45','none',c,12)}${oval(-29,-44,6,6,s)}</g>
+ </g></g>`
+}
+function chair(x,y,mirror=false){
+ if(mirror)return at(x,y,'<g transform="scale(-1 1)">'+chair(0,0)+'</g>')
+ return shadow(x,y,46,20)+at(x,y,path('M-17-2L0-9L20 0M-12 5L0-8L15-14M0-9V-28','none','#373b47',5)+oval(-17,0,3,4,'#171921')+oval(20,1,3,4,'#171921')+oval(-12,7,3,4,'#171921'))+black(x-16,y-18,20,34,36,8)+black(x+13,y-18,26,8,36,41)+box(x+21,y-14,38,1,28,25,'#414557','#373947','#454956')
+}
+function monitor(i){
+ let n=i%5,c=swatch(i),pic=''
+ if(n===0)pic=rect(6,8,51,27,'#ffd895')+oval(40,17,6,6,'#fc8257')+poly('6,35 6,30 20,16 37,35','#a76468')+poly('22,35 45,20 57,27 57,35','#503d63')+repeat(5,j=>rect(6+j*10.5,37,9,5,['#fc9655','#ffdf96','#928aff','#f27f89','#68dfba'][j]))
+ if(n===1)pic=repeat(4,j=>g(6+j%2*27,8+Math.floor(j/2)*18,rect(0,0,24,16,'#f6efff',1)+oval(9+j*2,7,4,4,'#8874b1')+path('M5 15Q9 8 17 15','#8874b1')))
+ if(n===2)pic=rect(13,8,38,18,'#8bc4ff')+oval(33,18,6,6,'#ffdf97')+repeat(3,j=>rect(6+j*6,29+j*5,36,4,['#a390ff','#71dbbf','#80adfc'][j]))+rect(28,26,1,18,'#fff')
+ if(n===3)pic=rect(5,8,53,35,'#c1e3da')+g(32,26,'<g transform="scale(.55)">'+head(i)+'</g>')
+ if(n===4)pic=repeat(22,j=>{let d=3+Math.abs(21*Math.sin(j*2)*Math.cos(j*.22));return rect(6+j*2.4,25-d/2,1.5,d,'#ff8a91')})+rect(5,39,53,1,'#fff6')
+ return rect(0,0,64,48,'#151a29',3)+rect(3,3,58,42,'#36394a',1)+repeat(3,j=>oval(6+j*4,5,1,1,'#fbf9fe'))+pic+`<g class="cursor" style="animation-delay:-${n}s">${poly('8,26 11,34 13,31 17,30','white')}</g>`
+}
+function desk(i,x,y){
+ let s=''
+ for(let k of [-54,47])s+=black(-24,k,0,46,6,5)+box(-16,k,5,28,6,38,'#eceef5','#b6bece','#d3d6e2')
+ s+=box(-27,16,4,44,35,36,'#f5f6fa','#a7acba','#d2d6e1')
+ for(let k of [7,23])s+=box(17,17,k,2,33,14,'#e3e6ee','#cfd0d6','#f6f7fd')+black(19,27,k+9,2,12,2)
+ s+=black(-29,-56,39,55,114,4)+box(-31,-59,42,60,118,6,'#fff','#c2c7d3','#d4d8e1')
+ s+=black(-21,-16,48,22,33,2)+black(-12,-5,50,5,10,17)+black(-16,-31,61,5,64,48)+plane(-10,33,109,-1,monitor(i))
+ s+=black(8,-22,48,14,43,2)+repeat(4,b=>repeat(9,j=>box(9+b*3,-20+j*4.5,50,2,3,.3,'#9da5b5')))+at(18,31,oval(0,0,7,5,'#dbdde6')+oval(0,-2,6,5,'#353947'),49)
+ s+=plant(-15,46,.42,48)+mug(-8,-46,49,swatch(i))
+ if(i%5===4)s+=at(9,46,path('M0 0L-3-34','none','#202232',4)+rect(-11,-46,16,27,'#181a26',8)+rect(-8,-42,10,13,'#565866',5),48)
+ return at(x,y,s)
+}
+const DESKS_PER_FLOOR=5, MAX_FLOORS=6, MAX_AGENTS=DESKS_PER_FLOOR*MAX_FLOORS
+const floorIndex=i=>Math.floor(i/DESKS_PER_FLOOR)
+const floors=()=>Math.ceil(A.length/DESKS_PER_FLOOR)
+const desks=[[67,106],[241,106],[415,106],[67,280],[241,280]]
+const seats={
+ work:desks.map(([x,y])=>[x+54,y-7]),
+ meet:[[360,264],[360,348],[360,432],[483,293],[483,395]],
+ tea:[[143,405],[218,405],[293,405],[175,493],[261,493]]
+}
+const placeNames={work:'Studio floor',meet:'Meeting room',tea:'Tea lounge'}
+let floor=0,place='work',actors=[],layers=[],request=0,speaker=-1
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const visible=()=>A.slice(floor*DESKS_PER_FLOOR,floor*DESKS_PER_FLOOR+DESKS_PER_FLOOR)
+function label(x,y,t,z=0,icon=''){
+ let w=Math.max(98,Math.min(t.length,14)*9.4+46)
+ return at(x,y,`<rect class="plate" x="${-w/2}" width="${w}" height="31" rx="15.5" fill="white" stroke="#d4d6df" filter="url(#small)"/>${icon?g(10-w/2,6,'<g stroke="#343745" stroke-width="2.4" fill="none" transform="scale(.77)"><path d="'+icons[icon]+'"/></g>'):oval(15-w/2,15.5,5.3,5.3,'#1bb575')}<text x="${icon?11:8}" y="21.5" font-size="16.8" font-weight="650" text-anchor="middle" fill="#20232b">${esc(t)}</text>`,z)
+}
+function hot(i,s,cl=''){
+ return `<g class="hot ${cl}" role="button" aria-label="${esc(roomName(i))}" data-agent="${i}" tabindex="0" onclick="if(!dragged)visit(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();visit(${i})}">${s}</g>`
+}
+function architecture(){
+ let s=`<defs>
+ <filter id="small" x="-40%" y="-50%" width="180%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".14"/></filter>
+ <filter id="blur" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="15"/></filter>
+ <radialGradient id="shade"><stop stop-color="#252839" stop-opacity=".32"/><stop offset="1" stop-color="#252839" stop-opacity="0"/></radialGradient>
+ ${grad('wall','#fff','#e1e4eb',.2)+grad('glass','#97c8ed','#f4f9ff',.3)+grad('pot','#fafafa','#9198a7',1)+grad('tile','#d5d8e1','#fff',.85)+grad('sun','#fff9','#fdf9ef00',.5)}
+ </defs><g id="world">
+ <g filter="url(#blur)" opacity=".32">${box(0,0,-31,540,526,2,'#272c3c')}</g>`
+ s+=box(-10,-10,-27,550,536,23,'#454756','#252633','#363846')+box(-10,-10,-14,550,536,14,'url(#tile)','#adb3c0','#c9ced7')
+ for(let a=0;a<540;a+=54)s+=path('M'+P(a,0)+'L'+P(a,526),'none','#8994a12b',1)+path('M'+P(0,a)+'L'+P(540,a),'none','#8994a12b',1)
+ s+=box(-13,-13,0,13,539,175,'#fff','#afb6c5','#dfe2eb')+box(0,-13,0,540,13,175,'#fff','url(#wall)','#caced4')
+ s+=black(0,0,0,3,526,6)+black(0,0,0,540,3,6)
+ // Tall factory windows, a distant skyline, and cast daylight.
+ let w=rect(0,0,375,126,'#242734',1)+rect(5,5,365,116,'url(#glass)')
+ w+=oval(74,32,16,16,'#ffedc1')
+ for(let j=0;j<20;j++){
+  let h=16+(j*47)%53
+  w+=rect(5+j*18,121-h,20,h,['#b9d4ea','#9bb9d4','#c4ddee'][j%3])+repeat(3,k=>rect(10+j*18+k*5,126-h,2,6,'#ecf7ffbb'))
+ }
+ w+=poly('26,121 84,5 105,5 47,121','#ffffff60')+poly('187,121 250,5 300,5 236,121','#ffffff42')
+ w+='<g class="snow">'+repeat(35,j=>oval(10+j*10,7+(j*47)%83,2,2,'white'))+'</g>'
+ w+=repeat(5,j=>rect(61+j*62,0,5,126,'#2d3240'))+rect(0,35,375,4,'#313443')
+ s+=plane(0,463,155,-1,w)+box(0,87,22,13,377,7)
+ for(let i=0;i<6;i++)s+=poly([P(3,91+i*62),P(200,132+i*62),P(200,186+i*62),P(3,145+i*62)].join(' '),'url(#sun)')
+ // Wall art and studio sign
+ let poster=rect(0,0,137,96,'#222433')+rect(5,5,127,86,'white')+rect(10,10,117,76,'#ffddab')+oval(88,36,20,20,'#ff7745')+poly('10,71 45,32 108,86 10,86','#797496')+poly('10,86 90,54 127,75 127,86','#33354a')+poly('58,86 112,42 127,59 127,86','#454563')
+ s+=plane(53,0,151,1,poster)
+ let clock=oval(0,0,31,31,'#202332')+oval(0,0,26,26,'#fff')+repeat(12,k=>`<g transform="rotate(${30*k})">${rect(-.9,-24,1.8,4,'#272a35')}</g>`)+`<g id="hh">${rect(-2,-14,4,17,'#242633',2)}</g><g id="mm">${rect(-1.7,-21,3.4,24,'#242633',2)}</g>`+oval(0,0,2.8,2.8,'#ec8235')
+ s+=plane(250,0,109,1,clock)
+ s+=plane(323,0,119,1,`<g fill="#20212b"><path d="M0 10 22-2l22 12-22 12zM0 18l22 12 22-12v8L22 38 0 26Z"/><text x="55" y="26" font-size="36" font-weight="900" letter-spacing="-1.3">FRAME</text><text x="59" y="44" font-size="13" letter-spacing="9">STUDIO</text></g>`)
+ s+=plant(508,35,1.35)+plant(26,31,.86)
+ s+=box(332,218,.1,187,264,1,'#c8cedd','#a8aebf','#b4baca')+box(338,224,1.1,175,252,.1,'#d6dbe7')
+ s+=box(98,371,.1,225,150,1,'#dacac2','#c5ada1','#c5ada1')+box(104,377,1.1,213,138,.1,'#e8dcd3')
+ return s
+}
+function meeting(){
+ let s=shadow(421,348,111,65)+black(402,269,0,40,14,40)+black(402,416,0,40,14,40)+box(382,246,38,78,205,8)
+ s+=box(407,294,46,24,44,2,'#484a5d')+black(414,295,48,20,42,2)+box(432,295,50,3,42,26,'#7f8395','#676d7c','#828698')+box(435,312,60,1,7,6)
+ s+=box(393,368,46,24,19,2,'#7a7aa8')+box(393,368,48,23,18,1)+black(419,370,46,2,14,2)
+ return s+plant(426,419,.52,46)+mug(399,269,47)+mug(443,363,47,'#474955')
+}
+function cafe(){
+ let s=box(16,367,0,53,131,49,'#fff','#3d4050','#333643')+box(13,364,48,60,137,6)
+ for(let n=0;n<3;n++)s+=box(69,370+n*42,3,2,38,41,'#474954','#303343','#4b4e60')+black(71,383+n*42,36,3,13,3)
+ s+=black(21,414,54,35,39,42)+box(55,417,71,3,33,19,'#bbb','#aaa','#c3c6cf')+black(52,414,54,13,38,4)+mug(59,430,58,'white',true)+plant(39,474,.53,54)
+ s+=mug(41,387,55,'#ffc073',true)+mug(54,402,55,'#f7f2de',true)
+ // Tea lounge
+ s+=box(104,382,1,218,45,25,'#dc9866','#b17858','#c27d51')+box(104,380,24,218,9,30,'#f8c099','#d79568','#b37757')
+ for(let j=0;j<3;j++)s+=box(107+71*j,387,23,69,37,7,'#f1b387','#e89d6b','#e0a06b')
+ return s
+}
+function lowTable(){
+ return shadow(214,450,93,36)+black(163,438,0,12,26,23)+black(261,438,0,12,26,23)+box(145,431,23,145,39,6)+mug(177,449,30,'#2f414c',true)+mug(248,455,30,'#ea9b52',true)+plant(209,449,.35,29)
+}
+function hands(){
+ let d=new Date()
+ $('#hh')?.setAttribute('transform','rotate('+(d.getHours()*30+d.getMinutes()/2)+')')
+ $('#mm')?.setAttribute('transform','rotate('+d.getMinutes()*6+')')
+}
+function draw(){
+ cancelAnimationFrame(frameAnimation);
+ cancelAnimationFrame(request);layers=[];actors=[]
+ scene.classList.remove('moving');fitViewport()
+ let s=architecture(),tags='',team=visible()
+ function put(z,html,kind='fixture'){layers.push({z,html,kind})}
+ team.forEach((a,j)=>{
+  let i=floor*DESKS_PER_FLOOR+j,[x,y]=desks[j],[sx,sy]=seats.work[j]
+  s+=shadow(x,y,120,58)
+  put(x+y-10,hot(i,desk(i,x,y),'desk'),'station')
+  put(sx+sy-1,chair(sx,sy),'station')
+  tags+=hot(i,label(x+52,y+45,a.name,8),'nameTag')
+  let [ax,ay]=seats[place][j]
+  let actor={i,j,x:ax,y:ay,z:ax+ay,kind:'actor',html:hot(i,shadow(0,0,36,13)+worker(i),'figure')}
+  layers.push(actor);actors.push(actor)
+ })
+ seats.meet.forEach(([x,y],j)=>put((j<3?601:801)+j,chair(x,y,j<3),'conference'))
+ put(620,hot(-2,meeting()),'conference')
+ put(410,hot(-3,cafe()),'lounge')
+ put(610,hot(-3,lowTable()),'lounge')
+ for(let [x,y] of seats.tea.slice(3))put(x+y-1,box(x-18,y-17,0,36,34,26,'#edb387','#c88966','#cc9165'),'lounge')
+ tags+=hot(-2,label(468,471,'Meeting',5,'team'),'roomTag')+hot(-3,label(120,509,'Tea',1,'coffee'),'roomTag')
+ scene.innerHTML=s+'<g id="objects">'+layers.map(t=>`<g class="${t.kind}">${t.html}</g>`).join('')+'</g><g id="tags">'+tags+'</g></g>'
+ let nodes=$('#objects').children
+ layers.forEach((t,j)=>{t.node=nodes[j];delete t.html})
+ actors.forEach(a=>{a.node.querySelector('.personArt').classList.add(place);if(place==='meet'&&a.j<3)a.node.querySelector('.personArt').classList.add('reverse');position(a)})
+ order();hands();refreshScene();camera(0)
+}
+function position(a){
+ a.z=a.x+a.y
+ // Far chairs sit behind their own table even at the near corner.
+ if(place==='meet'&&!a.route)a.z=a.j<3?605+a.j:805+a.j
+ if(place==='tea'&&!a.route)a.z=a.j<3?585+a.j:800+a.j
+ a.node.setAttribute('transform','translate('+P(a.x,a.y)+')')
+}
+function order(){
+ let list=$('#objects')
+ layers.sort((a,b)=>a.z-b.z).forEach((l,j)=>{if(list.children[j]!==l.node)list.insertBefore(l.node,list.children[j])})
+}
+
+// Aisles between the desk rows lead to a shared passage behind the meeting table.
+function toAisle(mode,j){
+ let [x,y]=seats[mode][j]
+ if(mode==='work')return [[x,y],[x+22,y],[x+22,194]]
+ if(mode==='meet')return [[x,y],[j<3?336:509,y],[j<3?336:509,194]]
+ let lane=j===0||j===3?151:323
+ if(j<3)return [[x,y],[x,354],[lane,354],[lane,194]]
+ return [[x,y],[j===3?92:323,y],[j===3?92:323,354],[lane,354],[lane,194]]
+}
+let frameAnimation=0
+function refreshScene(){
+ scene.dataset.place=place
+ $('#stage').dataset.place=place
+ let count=floors()
+ $('#level').innerHTML=count>1?`<button aria-label="Previous floor" onclick="changeFloor(-1)">‹</button> Floor ${floor+1} / ${count} <button aria-label="Next floor" onclick="changeFloor(1)">›</button>`:''
+ $('#level').hidden=count<=1
+ $('#place').textContent=placeNames[place]
+ $('#destination').innerHTML=place==='work'?btn('coffee','Tea',"visit(-3)",'border')+btn('team','Meeting',"visit(-2)",'dark'):btn('office','Back to desks',"visit(-1)",'dark')
+ scene.querySelectorAll('[data-agent]').forEach(el=>{
+  let i=+el.dataset.agent
+  el.classList.toggle('picked',room===i)
+  el.classList.toggle('talking',i>=0&&i===speaker)
+ })
+ updateOnline()
+}
+function changeFloor(n){
+ let count=floors()
+ floor=(floor+n+count)%count;draw();frameRoom()
+}
+function fitViewport(){
+ let {width:w,height:h}=scene.getBoundingClientRect()
+ let target=Math.max(778,778*h/Math.max(200,h-(innerWidth<=720?108:142)))
+ scene.setAttribute('viewBox',[-555,188-target/2,1125,target].join(' '))
+}
+new ResizeObserver(()=>fitViewport()).observe(scene)
+function frameRoom(animate=false){
+ if(place==='work')return camera(null)
+ let v=scene.viewBox.baseVal,center=P(...(place==='meet'?[423,351,42]:[192,443,43]))
+ let target=place==='meet'?1.96:1.9
+ let x=(v.x+v.width/2-center[0])*target,y=(v.y+v.height/2-center[1])*target
+ if(!animate||reduced.matches){zoom=target;dx=x;dy=y;return camera(0)}
+ let t=performance.now(),z=zoom,x0=dx,y0=dy
+ function pan(time){
+  let f=1-Math.pow(1-Math.min(1,(time-t)/520),3)
+  zoom=z+(target-z)*f;dx=x0+(x-x0)*f;dy=y0+(y-y0)*f
+  camera(0)
+  if(f<1)frameAnimation=requestAnimationFrame(pan)
+ }
+ frameAnimation=requestAnimationFrame(pan)
+}
+function gather(next){
+ if(place===next){if(!scene.classList.contains('moving'))frameRoom();return}
+ let from=place;place=next;camera(null)
+ cancelAnimationFrame(request)
+ let start=performance.now()
+ actors.forEach(a=>{
+  let lane=toAisle(from,a.j)
+  // On interruption, use the nearest segment of the current aisle.
+  let points=lane.slice(1)
+  if(a.route){
+   let future=a.route.slice(a.index),past=a.route.slice(0,a.index).reverse()
+   let forward=future.findIndex(p=>p.y===194)
+   let back=past.findIndex(p=>p.y===194)
+   let pathToJunction=forward>=0?future.slice(0,forward+1):past.slice(0,back+1)
+   points=pathToJunction.map(p=>[p.x,p.y])
+  }
+  points.push(...toAisle(next,a.j).reverse())
+  let t=start+a.j*97,x=a.x,y=a.y
+  a.route=[{x,y,t}];a.index=1
+  for(let [u,v] of points){
+   let d=Math.hypot(u-x,v-y)
+   if(d<1)continue
+   t+=d*5.4;a.route.push({x:u,y:v,t});x=u;y=v
+  }
+  a.node.querySelector('.personArt').setAttribute('class','personArt walking')
+ })
+ refreshScene()
+ scene.classList.add('moving')
+ request=requestAnimationFrame(step)
+}
+function step(time){
+ let moving=false
+ actors.forEach(a=>{
+  if(!a.route)return
+  while(a.index<a.route.length&&(reduced.matches||time>=a.route[a.index].t))a.index++
+  let p=a.route[a.index-1],q=a.route[a.index],art=a.node.querySelector('.personArt')
+  if(!q){
+   a.route=null;a.x=p.x;a.y=p.y
+   art.setAttribute('class','personArt '+place+((place==='meet'&&a.j<3)?' reverse':''))
+  }else{
+   moving=true
+   let f=Math.max(0,(time-p.t)/(q.t-p.t))
+   a.x=p.x+(q.x-p.x)*f;a.y=p.y+(q.y-p.y)*f
+   art.classList.toggle('reverse',q.x-q.y>p.x-p.y)
+  }
+  position(a)
+ })
+ order()
+ if(moving)request=requestAnimationFrame(step)
+ else{scene.classList.remove('moving');frameRoom(true);refreshScene()}
+}
+function visit(r){
+ if(r<0)gather((r===-2||r===-4)?'meet':r===-3?'tea':'work')
+ else if(floorIndex(r)!==floor){floor=Math.floor(r/5);draw();frameRoom()}
+ openRoom(r)
+ if(innerWidth<=720&&r<0)$('#stage').scrollIntoView()
+}
+function focusStage(){
+ let full=document.body.classList.toggle('focus')
+ $('#expand').innerHTML=ic(full?'shrink':'expand')
+ $('#expand').title=full?'Exit focus':'Focus view'
+}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&document.body.classList.contains('focus'))focusStage()})
+function camera(n){
+ if(n!==0)cancelAnimationFrame(frameAnimation)
+ if(n===null){zoom=1;dx=dy=0}
+ let before=zoom
+ zoom=Math.min(4,Math.max(.6,zoom+n));dx*=zoom/before;dy*=zoom/before
+ let v=scene.viewBox.baseVal,x=v.x+v.width/2,y=v.y+v.height/2
+ $('#world').setAttribute('transform',`translate(${dx+x} ${dy+y}) scale(${zoom}) translate(${-x} ${-y})`)
+ $('#percent').textContent=Math.round(zoom*100)+'%';$('#percent').classList.toggle('zoomed',zoom>1.1)
+}
+let start,dragged=false
+scene.onpointerdown=e=>{cancelAnimationFrame(frameAnimation);dragged=false;start=[e.clientX,e.clientY,dx,dy]}
+window.onpointerup=window.onpointercancel=()=>start=null
+scene.onpointermove=e=>{
+ if(!start)return
+ let x=e.clientX-start[0],y=e.clientY-start[1],k=scene.getScreenCTM().a
+ if(Math.hypot(x,y)>5)dragged=true
+ if(dragged){dx=start[2]+x/k;dy=start[3]+y/k;camera(0)}
+}
+
+const btn=(k,t,f,c='')=>`<button class="${c}" onclick="${f}" title="${t||k}">${ic(k)}${t}</button>`
+$('#nav').innerHTML=btn('office','Office','home()','dark')+btn('work','Work','work()')+btn('folder','Library','library()')+btn('pay','Salary','pay()')
+$('#zoom').innerHTML=btn('minus','','camera(-.2)')+'<span id="percent"></span>'+btn('plus','','camera(.2)')+'<button onclick="frameRoom()" title="Reset view">'+ic('fit')+'</button>'
+$('#group').innerHTML=ic('mic')+'Voice note'
+$('#expand').innerHTML=ic('expand')
+function home(){camera(null);visit(-1);window.scrollTo(0,0)}
+let thinking=-1
+function deskStatus(i){
+ if(i===speaker)return finishVoice?'Speaking':'Replied'
+ if(i===thinking)return 'Thinking'
+ if(call&&(call.r===i||call.r<0&&(call.all||call.floor===floorIndex(i))))return 'In call'
+ if(place==='meet')return 'Meeting'
+ if(place==='tea')return 'Tea break'
+ return data.tasks.some(t=>t.i===i&&!t.done&&t.due<now())?'Overdue':(board.jobs.some(j=>j.payload.desk===i&&!j.reply)?'Waiting':'Idle')
+}
+function refreshTeam(){
+ document.querySelectorAll('[data-state-for]').forEach(el=>el.textContent=deskStatus(+el.dataset.stateFor))
+}
+function side(){
+$('aside').innerHTML=`<div class="cap row">ROOMS</div>`+names.map((t,i)=>btn(rooms[i],t,'visit('+(-i-1)+')',room===-i-1?'sel':'')).join('')+`<div class="cap row" style="margin-top:24px">MY TEAM <b>${A.length} / 30</b></div>`+A.map((a,i)=>(floors()>1&&i%DESKS_PER_FLOOR===0?'<div class="cap floorHeading">FLOOR '+(floorIndex(i)+1)+'</div>':'')+`<button class="person ${room===i?'sel':''}" onclick="visit(${i})">${avatar(i)}<span title="${esc(a.role)}">${esc(a.name)}<small data-state-for="${i}">${deskStatus(i)}</small></span><span class="heart push">♥</span></button>`).join('')+(A.length>=MAX_AGENTS?'<button class="hire border" disabled>Office full · 30 / 30</button>':btn('plus','Hire agent','hire()','hire border'))+`<div class="sidefoot">${btn('gear','Settings','settings()')}<small style="padding:5px 11px">${root?'File bridge':''}</small></div>`
+refreshScene();if(room>=0&&floors()>1){let el=$('.person.sel');if(el)$('aside').scrollTop=Math.max(0,el.offsetTop-300)}}
+function updateOnline(){refreshTeam();$('#online').textContent=A.length+' hired · '+(30-A.length)+' open seats'}
+let drafts={}
+function openRoom(r,tab=false){
+if($('#message'))drafts[room]=$('#message').value
+if(r>=0&&document.body.classList.contains('focus'))focusStage();room=r;inspect=tab;side();$('aside').classList.remove('open')
+$('#chat').innerHTML=`<div class="row tabs">${btn('chat','Chat','openRoom(room)',!tab?'on':'')}${btn('info','Inspector','openRoom(room,true)',tab?'on':'')}</div>
+<div class="row chathead">${r>=0?avatar(r):ic(rooms[-1-r])}<div><h3>${esc(roomName(r))}</h3><small>${r>=0?esc(A[r].role):''}</small></div>${btn('phone',r>=0?'Voice note':'Group note','callRoom(room)','border push')}</div>
+${r===-3?'<button class="border" style="margin:10px" onclick="mehfil()">Schedule gathering</button>':''}
+<div id="callBar"></div><div id="aiBar"><button class="border" onclick="showQueue()">Queue</button><small id="aiStatus"></small></div><div id="log" aria-live="polite"></div>${tab?'':`<form class="compose" onsubmit="sendChat(event)"><textarea id="message" maxlength="5000" rows="2" aria-label="Message" placeholder="Message ${esc(roomName(r))}…">${esc(drafts[r]||'')}</textarea><div class="row">${btn('folder','','event.preventDefault();library()')}${btn('mic','','event.preventDefault();if(call?.r===room)listen();else callRoom(room)')}${btn('work','','event.preventDefault();work(room)')}<button id="send" class="dark push" title="Send">${ic('send')}</button></div></form>`}`
+if(!tab)$('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat(e)}}
+renderCall();updateAI();log();if(innerWidth<=720&&document.readyState==='complete')$('#chat').scrollIntoView()}
+const date=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+function log(){
+let el=$('#log')
+if(inspect){el.innerHTML=btn('plus','Assign work','work(room)','border')+A.map((a,i)=>room<0||room===i?`<div class="card"><div class="row">${avatar(i)}<b>${esc(a.name)}<small>${esc(a.role)}</small></b><small class="push" data-state-for="${i}">${deskStatus(i)}</small></div><small>Floor ${floorIndex(i)+1} · Desk ${i%5+1} · ${esc(personality(i))}</small><br><b>Needs</b><p>${esc(a.needs)}</p><small>Monthly · ${money(a.salary)}</small>${taskList(i)}${btn('info','Profile & memory','profile('+i+')','border')}${btn('chat','Chat','visit('+i+')')}${btn('phone','Note','callRoom('+i+')')}${btn('pay','Salary','pay()')}${callList(i)}</div>`:'').join('')+'<small>Purchases require Zahid’s approval.</small>';return}
+let prev=''
+el.innerHTML=(data.logs[room]||[]).map(({i,text,t,task,audio,failed})=>{let day=new Date(t).toDateString(),sep=prev===day?'':'<div class="today">'+(day===new Date().toDateString()?'Today':day)+'</div>';prev=day;return sep+`<div class="msg">${avatar(i)}<div><b>${i<0?'Zahid':esc(A[i].name)}</b><time>${fmt(t)}</time><p>${failed?'Failed · ':''}${esc(text)}</p>${audio?'<audio style="width:180px" controls src="studio://office/Community/Tasks/'+esc(task)+'/reply.webm"></audio>':''}</div></div>`}).join('')||'<small>No messages yet</small>'
+el.scrollTop=el.scrollHeight}
+function add(r,i,text,source="task"){(data.logs[r]??=[]).push({i,text,t:now(),source});if(room===r||inspect)log();save()}
+const styles=[['Detail focused',0,.98,.95],['Organized director',0,1.12,1.03],['Precise editor',0,.9,1.05],['Expressive artist',0,1.2,.98],['Calm narrator',0,.8,.89]]
+const personality=i=>A[i].personality||styles[i]?.[0]||'Collaborative'
+const voices=()=>window.speechSynthesis?.getVoices()||[]
+let call=null,turn=0,finishVoice,lightTimer,previewing=false
+function showSpeaker(i){
+ clearTimeout(lightTimer);speaker=i;refreshTeam()
+ scene.querySelectorAll('.figure,.nameTag').forEach(el=>el.classList.toggle('talking',i>=0&&+el.dataset.agent===i))
+ document.querySelectorAll('.person').forEach((el,j)=>el.classList.toggle('speaking',i===j))
+ let hint=$('#speaking')
+ hint.hidden=i<0
+ hint.innerHTML=i<0?'':avatar(i)+'<b>'+esc(A[i].name)+'</b><span class="wave"><i></i><i></i><i></i><i></i></span>'
+}
+function getProfile(i){
+ let a=A[i],p=styles[i%5]
+ return {voice:a.voice||'',pitch:Number(a.pitch)||p[2],rate:Number(a.rate)||p[3]}
+}
+function voiceProfile(i){
+ if(call)return note('End the call before changing a voice.')
+ let a=A[i],p=getProfile(i)
+ show(a.name+' · Voice & style',`<form id="profile">
+ <div class="row">${avatar(i)}<b>${esc(a.role)}<small>Floor ${floorIndex(i)+1} · Desk ${i%5+1}</small></b></div>
+ <label>Personality<input maxlength="100" name="personality" required value="${esc(personality(i))}"></label>
+
+ <label>Device voice<select name="voice" id="voiceList"></select></label>
+ <label>Pitch<input name="pitch" type="range" min=".6" max="1.5" step=".01" value="${p.pitch}"></label>
+ <label>Speed<input name="rate" type="range" min=".65" max="1.4" step=".01" value="${p.rate}"></label>
+ <small>Available voices depend on your device. Automatic uses a matching language when available.</small><br>
+ <div class="row"><button type="button" class="border" id="listenSample">Preview voice</button><button class="dark push">Save profile</button></div></form>`)
+ function fill(){
+  let select=$('#voiceList');if(!select)return
+  let value=select.value||p.voice
+  select.innerHTML='<option value="">Automatic</option>'+voices().map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===value?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')
+ }
+ fill()
+ let f=$('#profile')
+ window.speechSynthesis?.addEventListener('voiceschanged',fill)
+ modal.addEventListener('close',()=>window.speechSynthesis?.removeEventListener('voiceschanged',fill),{once:true})
+ function values(){let p=Object.fromEntries(new FormData(f));p.rate=+p.rate;p.pitch=+p.pitch;return p}
+ $('#listenSample').onclick=async()=>{stopVoice();previewing=true;let p=values();await speak(a.name,i,p);previewing=false}
+ f.onsubmit=e=>{e.preventDefault();Object.assign(a,values());save();modal.close();log();note('Voice profile saved')}
+}
+function stopVoice(){
+ if(finishVoice){finishVoice();window.speechSynthesis?.cancel()}
+ showSpeaker(-1)
+}
+function speak(s,i,p=getProfile(i)){
+ function outputFail(){if(call)call.outputError='Voice unavailable. Read chat.';note('Voice output unavailable. Read chat.')}
+ return new Promise(resolve=>{
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){outputFail();return resolve()}
+  let u=new SpeechSynthesisUtterance(s),lang=/[\u0600-\u06ff]/.test(s)?'ur-PK':/[\u0900-\u097f]/.test(s)?'hi-IN':'en-IN'
+  let available=voices(),matches=available.filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))
+  let selected=available.find(v=>v.voiceURI===p.voice)||matches[i%matches.length]
+  if(selected)u.voice=selected
+  u.lang=selected?.lang||lang;u.rate=p.rate;u.pitch=p.pitch
+  let watchdog=setTimeout(()=>{if(finishVoice===finish){outputFail();stopVoice()}},Math.max(10000,s.length*165))
+  function finish(){
+   if(finishVoice!==finish)return
+   clearTimeout(watchdog);finishVoice=null;showSpeaker(-1);resolve()
+  }
+  u.onend=finish
+  u.onerror=()=>{if(finishVoice===finish)outputFail();finish()}
+  finishVoice=finish;showSpeaker(i);speechSynthesis.speak(u)
+ })
+}
+function respondents(r,s,c){
+ if(r>=0)return [r]
+ const group=A.map((a,i)=>i).filter(i=>!c||c.all||floorIndex(i)===c.floor)
+ const named=group.filter(i=>{
+  let name=A[i].name.toLowerCase(),index=s.toLowerCase().indexOf(name)
+  return index>=0&&!/[a-z0-9]/i.test(s[index+name.length]||'')
+ })
+ if(named.length)return named
+ if(c)return group
+ let pick=[/colou?r|rang|texture|رنگ/i,/story|style|director|deadline/i,/animatic|timeline|time map/i,/character|sheet|lip sync/i,/voice|arslan|awaz|آواز/i].findIndex(re=>re.test(s))
+ return [pick<0?turn++%A.length:pick]
+}
+function setCall(c,s){if(call===c){c.status=s;renderCall();updateAI()}}
+function renderCall(){
+ refreshTeam()
+ let panel=$('#callBar')
+ if(!panel)return
+ if(!call){panel.innerHTML='';return}
+ let c=call
+ panel.innerHTML=`<div class="liveCall">
+ <div class="row">${ic('mic')}<strong>${esc(roomName(c.r))}</strong>
+ <button class="push hangup" onclick="endCall()">${ic('phone')} End</button></div>
+ <div id="micMeter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+ <p id="status" role="status">${esc(c.status)}</p>
+ ${c.r<0&&floors()>1?'<label class="scope"><input type="checkbox" '+(c.all?'checked':'')+' '+(c.busy?'disabled':'')+' onchange="call.all=this.checked;call.history.members=[...new Set([...call.history.members,...respondents(call.r,String(),call)])];save();renderCall()"> All floors</label>':''}
+ <div class="row">${c.stream?`<button id="speak" onclick="listen()" ${c.busy?'disabled':''}>${c.recording?'Send voice':'Speak'}</button>
+`:c.waiting?'':'<button onclick="requestMic(call)">Retry mic</button>'}
+ ${c.r!==room?btn('chat','Return','openRoom(call.r)'):''}</div>
+ ${c.stream&&!models.voice&&!c.busy?'<small>First voice download · ~80 MB</small>':''}
+ </div>`
+}
+function callList(i){
+ let rows=data.calls.filter(h=>h.members.includes(i)).slice().reverse()
+ return '<details class="history"><summary>Call history · '+rows.length+'</summary>'+rows.map(h=>{
+  let seconds=Math.floor(((h.end||h.start)-h.start)/1000)
+  return '<div><b>'+esc(h.group?'Group':'Direct')+'</b> · '+esc(h.outcome)+'<small>'+date(h.start)+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' · '+h.replies+' replies</small></div>'
+ }).join('')+'</details>'
+}
+function callRoom(r){
+ if(document.body.classList.contains('focus'))focusStage()
+ if(call){openRoom(call.r);return}
+ if(r<0)gather(r===-3?'tea':'meet')
+ else if(floorIndex(r)!==floor){floor=floorIndex(r);draw();frameRoom()}
+ let c=call={r,floor,all:false,mute:false,status:'Requesting microphone…',waiting:true}
+ c.history={start:now(),members:respondents(r,'',c),group:r<0,outcome:'Open',replies:0}
+ data.calls.push(c.history);save()
+ openRoom(r)
+ requestMic(c)
+}
+function micError(e){
+ let policy=document.permissionsPolicy||document.featurePolicy
+ if(!isSecureContext)return 'Microphone requires HTTPS or localhost.'
+ if(policy?.allowsFeature&&!policy.allowsFeature('microphone'))return 'Microphone blocked by the host. Open in a new tab or allow microphone in the embed.'
+ return ({NotAllowedError:'Access denied. Allow the microphone in site and system settings, then retry.',NotFoundError:'No microphone detected. Connect a mic and retry.',NotReadableError:'Mic is busy. Close other audio apps and retry.',SecurityError:'Microphone blocked by the browser or embed.',AbortError:'Microphone interrupted. Retry.'})[e.name]||e.message||'Microphone could not start.'
+}
+async function requestMic(c){
+ if(c!==call||c.stream)return
+ c.waiting=true;setCall(c,'Allow microphone access or type below.')
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Mic API missing. Check Windows settings.')
+  await run('mic')
+  let stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
+  if(c!==call){stream.getTracks().forEach(t=>t.stop());return}
+  c.stream=stream;c.waiting=false
+  let ctx=c.ctx=new AudioContext(),an=c.an=ctx.createAnalyser()
+  an.fftSize=1024
+  ctx.createMediaStreamSource(stream).connect(an)
+  ctx.resume().catch(()=>{})
+  stream.getAudioTracks()[0].onended=()=>{if(c===call){releaseMic(c);setCall(c,'Microphone disconnected.')}}
+  let buf=new Float32Array(an.fftSize)
+  c.timer=setInterval(()=>{
+   if(c!==call||!c.an)return
+   an.getFloatTimeDomainData(buf)
+   let sum=0;for(let x of buf)sum+=x*x
+   let rms=Math.sqrt(sum/buf.length),pct=Math.min(100,Math.round(rms*600))
+   let meter=$('#micMeter')
+   if(meter){meter.firstElementChild.style.width=pct+'%';meter.setAttribute('aria-valuenow',pct)}
+   if(!c.recording)return
+   if(rms>.008)c.lastVoice=now()
+   if((c.lastVoice&&now()-c.lastVoice>1300)||now()-c.start>22000)finishCapture(c)
+  },70)
+  setCall(c,'Mic ready · Press Speak')
+  if(!c.busy&&!busy&&!job)beginVoice(c)
+ }catch(e){releaseMic(c);c.waiting=false;setCall(c,micError(e)+' Type below to queue a message.')}
+}
+function releaseMic(c){
+ clearInterval(c.timer)
+ c.recording=false
+ if(c.recorder){c.recorder.onstop=null;if(c.recorder.state!=='inactive')c.recorder.stop()}
+ c.stream?.getTracks().forEach(t=>{t.onended=null;t.stop()})
+ c.ctx?.close().catch(()=>{});c.ctx=c.stream=c.recorder=c.an=null
+}
+function listen(){
+ if(!call)return callRoom(room)
+ if(call.recording)return finishCapture(call)
+ if(!call.stream){if(!call.waiting)requestMic(call);return}
+ beginVoice(call)
+}
+function beginVoice(c){
+ if(c!==call||!c.stream||c.recording||c.busy)return
+ if(job||busy)return note('Wait for AI to finish.')
+ try{
+  c.outputError='';c.ctx.resume().catch(()=>{})
+  let chunks=[],rec=c.recorder=new MediaRecorder(c.stream)
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+  rec.onstop=async()=>{
+   if(c!==call||!c.ctx||c.recorder!==rec)return
+   c.recorder=null;c.busy=true
+   try{
+    if(!c.lastVoice)throw Error('No speech detected. Press Speak or type.')
+    setCall(c,'Preparing note…')
+    let raw=await new Blob(chunks,{type:rec.mimeType}).arrayBuffer()
+    if(call!==c)return
+    if(!confirm('Send this voice note to the task queue?')){c.busy=false;setCall(c,'Discarded');return}
+    await talk(c.r,'Voice note',c,raw)
+   }catch(e){c.busy=false;c.auto=false;setCall(c,e.message)}
+  }
+  rec.onerror=()=>{rec.onstop=null;c.recording=false;setCall(c,'Recording failed. Retry mic.')}
+  rec.start();c.start=now();c.lastVoice=0;c.recording=true;setCall(c,'Listening… Pause to review.')
+ }catch{setCall(c,'Recording unsupported. Check Windows settings.')}
+}
+function finishCapture(c){
+ if(!c.recording)return
+ c.recording=false;c.busy=true
+ if(c.recorder?.state==='recording')c.recorder.stop()
+ setCall(c,'Preparing note…')
+}
+function endCall(){
+ let c=call;if(!c)return
+ c.history.end=now()
+ c.history.outcome=c.history.replies?'Answered':'No reply'
+ call=null;releaseMic(c);stopVoice();save();if(inspect)log()
+ 
+ renderCall();updateAI()
+ if(c.r===-1&&place==='meet')gather('work')
+}
+window.addEventListener('pagehide',endCall)
+modal.onclose=()=>{if($('#preview'))$('#preview').innerHTML='';if(preview){URL.revokeObjectURL(preview);preview=null}if(previewing)stopVoice()}
+function pay(){show('Monthly salary',`<form id="pay">${A.map((a,i)=>`<label class="row">${avatar(i)}${esc(a.name)}<input style="width:45%" class="push" type="number" min="0" max="999999999" value="${a.salary??''}" placeholder="Unset · Gems"></label>`).join('')}<div class="card">Total · <b id="total"></b><small>Records only. No payment is made.</small></div><button class="dark">Save salaries</button></form>`)
+let f=$('#pay'),vals=()=>Array.from(f.querySelectorAll('input'),el=>el.value===''?null:+el.value)
+f.oninput=()=>$('#total').textContent=money(vals().reduce((a,b)=>a+b,0));f.oninput();f.onsubmit=e=>{e.preventDefault();vals().forEach((v,i)=>A[i].salary=v);save();modal.close();log()}}
+const phases=['Assigned','In progress','Review','Done']
+function taskList(i=-1){
+ return data.tasks.map((t,k)=>i>=0&&t.i!==i?'':`<div class="card task">
+ <b style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</b>
+ <small class="${!t.done&&t.due<now()?'warn':''}">${esc(A[t.i].name)} · ${date(t.due)} ${!t.done&&t.due<now()?'· Overdue':''}</small>
+ <div class="row">
+ <select aria-label="Task status" onchange="setStatus(${k},this.selectedIndex)">${phases.map((p,j)=>'<option '+(j===(t.done?3:t.phase||0)?'selected':'')+'>'+p+'</option>').join('')}</select>
+ <button onclick="work(${t.i},'',${k})">Edit</button>
+ <button class="border" onclick="toggle(${k})">${t.done?'Reopen':'Mark done'}</button></div></div>`).join('')
+}
+function setStatus(k,n){
+ let t=data.tasks[k]
+ t.phase=n;t.done=n===3
+ if(!t.done)t.alerted=false
+ save();log();tick();side()
+ if(modal.open&&$('#tasks'))$('#tasks').innerHTML=taskList()
+}
+function toggle(k){setStatus(k,data.tasks[k].done?0:3)}
+function localDate(t){
+ let d=new Date(t)
+ return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+function work(i=-1,preset='',edit=-1,eventRoom=false,ref=-1){
+ let old=data.tasks[edit]
+ show('Work & deadlines',`<form id="work"><label>Task<input name="task" required maxlength="250" value="${esc(old?.text??preset)}"></label>
+ <label>Assign to<select name="agent">${A.map((a,k)=>`<option value="${k}" ${i===k?'selected':''}>${esc(a.name)} · ${esc(a.role)}</option>`).join('')}</select></label>
+ <label>Deadline · local time<input name="due" required type="datetime-local" value="${old?localDate(old.due):''}"></label>
+ <button class="dark">${old?'Save changes':'Assign work'}</button>${old?'<button type="button" onclick="work()">Cancel</button>':''}
+ <small style="margin-top:8px">Reminders appear 15 minutes before the deadline and when due, while the office is open.</small></form><div id="tasks">${taskList()}</div>`)
+ modal.scrollTop=0
+ $('#work').onsubmit=e=>{
+  e.preventDefault()
+  let f=new FormData(e.target)
+  let t={text:f.get('task').trim(),i:+f.get('agent'),due:new Date(f.get('due')).getTime(),done:old?.done||false,phase:old?.phase||0,eventRoom:old?.eventRoom||eventRoom}
+  if(!t.text||!Number.isFinite(t.due))return note('Enter a task and deadline.')
+  if(old)data.tasks[edit]=t
+  else data.tasks.unshift(t)
+  let summary=(old?'Updated · ':'')+t.text+' · Due '+date(t.due)
+  add(t.i,-1,summary)
+  if(t.eventRoom)add(-3,-1,summary)
+  if(!old&&!eventRoom)saves.then(async ok=>{if(ok){await run('send',{i:t.i,r:t.i,text:summary,type:ref<0?'work':'video_review',reference:data.references[ref]?.id});await poll()}})
+  tick();side();work(t.i)
+ }
+}
+function mehfil(){
+ show('Tea lounge',`<p>Choose an event.</p>`+['Winter tea','Naat gathering','Quran recitation'].map(t=>`<button class="card row" onclick="work(1,'${t}',-1,true)">${ic('coffee')}${t} +</button>`).join('')+'<label>Play your own recording<input type="file" accept="audio/*" onchange="recording(this.files[0])"></label><div id="preview"></div>')
+}
+function recording(f){
+ if(!f)return
+ if(preview)URL.revokeObjectURL(preview)
+ preview=URL.createObjectURL(f)
+ $('#preview').innerHTML='<audio style="width:100%" controls src="'+preview+'"></audio>'
+}
+function tick(){
+ hands();refreshTeam();$('#clock').textContent=fmt(now())
+ let due=data.tasks.filter(t=>!t.done&&t.due<=now())
+ let soon=data.tasks.filter(t=>!t.done&&t.due>now()&&t.due<=now()+900000)
+ $('#bell').innerHTML=ic('bell')+(due.length+soon.length||'')
+ let t=due.find(t=>!t.alerted)||soon.find(t=>!t.reminded)
+ if(t){
+  let late=t.due<=now()
+  note((late?'Deadline':'Due soon')+' · '+A[t.i].name+' · '+t.text)
+  if(late)t.alerted=true;else t.reminded=true
+  save()
+ }
+}
+api.changed(message=>{if(message==='HIDE'){endCall();return}poll();if(/failed/i.test(message))note(message)})
+save().then(poll)
+tick();setInterval(tick,15000);draw();openRoom(-1)
+</script></html>
