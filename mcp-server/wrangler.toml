@@ -1,0 +1,8 @@
+name = "animation-office"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "animation-office"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
